@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ôn Tập Mạng Máy Tính</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #253348;
+    --border: #334155;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* HOME SCREEN */
+  .home-header { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); padding: 32px 20px 24px; text-align: center; }
+  .home-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .home-header p { color: rgba(255,255,255,0.8); font-size: 13px; margin-top: 6px; }
+  .stats-bar { display: flex; gap: 12px; padding: 16px 16px 0; }
+  .stat-card { flex: 1; background: var(--surface); border-radius: 10px; padding: 12px; text-align: center; border: 1px solid var(--border); }
+  .stat-card .num { font-size: 22px; font-weight: 700; color: var(--primary); }
+  .stat-card .label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .section-title { padding: 20px 16px 10px; font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .chapter-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+  .chapter-btn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; }
+  .chapter-btn:active { transform: scale(0.98); background: var(--surface2); }
+  .chapter-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .chapter-info { flex: 1; }
+  .chapter-info h3 { font-size: 14px; font-weight: 600; }
+  .chapter-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .chapter-progress { font-size: 12px; font-weight: 700; color: var(--success); }
+  .action-grid { padding: 8px 16px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .action-btn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 12px; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn .icon { font-size: 24px; margin-bottom: 6px; }
+  .action-btn .title { font-size: 13px; font-weight: 600; }
+  .action-btn .desc { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .action-btn.highlight { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-color: transparent; }
+  .action-btn.highlight .desc { color: rgba(255,255,255,0.7); }
+
+  /* QUIZ SCREEN */
+  .quiz-header { background: var(--surface); padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .back-btn { width: 36px; height: 36px; border-radius: 8px; background: var(--surface2); border: none; color: var(--text); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .quiz-meta { flex: 1; }
+  .quiz-meta .title { font-size: 14px; font-weight: 600; }
+  .quiz-meta .sub { font-size: 12px; color: var(--text-muted); }
+  .progress-bar { height: 3px; background: var(--border); }
+  .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
+  .question-body { padding: 16px; flex: 1; overflow-y: auto; }
+  .question-num { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 20px; }
+  .option-list { display: flex; flex-direction: column; gap: 10px; }
+  .option { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; transition: all 0.15s; }
+  .option:active { transform: scale(0.99); }
+  .option.selected { border-color: var(--primary); background: rgba(79,70,229,0.1); }
+  .option.correct { border-color: var(--success); background: rgba(16,185,129,0.1); }
+  .option.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+  .option-label { width: 26px; height: 26px; border-radius: 8px; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .option.selected .option-label { background: var(--primary); }
+  .option.correct .option-label { background: var(--success); }
+  .option.wrong .option-label { background: var(--danger); }
+  .option-text { font-size: 14px; line-height: 1.4; padding-top: 2px; }
+  .feedback-box { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius); }
+  .feedback-box.correct { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); }
+  .feedback-box.wrong { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); }
+  .feedback-box p { font-size: 14px; font-weight: 600; }
+  .quiz-footer { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+  .next-btn { width: 100%; padding: 14px; background: var(--primary); border: none; border-radius: var(--radius); color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .next-btn:active { transform: scale(0.98); background: var(--primary-dark); }
+  .next-btn:disabled { background: var(--border); color: var(--text-muted); cursor: default; }
+
+  /* RESULT SCREEN */
+  .result-body { padding: 24px 16px; flex: 1; overflow-y: auto; }
+  .result-circle { width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(var(--primary) var(--pct), var(--surface) 0); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; position: relative; }
+  .result-circle::before { content:''; position:absolute; width:110px; height:110px; border-radius:50%; background: var(--bg); }
+  .result-pct { position: relative; z-index: 1; font-size: 28px; font-weight: 800; }
+  .result-title { text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .result-sub { text-align: center; font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+  .result-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .res-stat { background: var(--surface); border-radius: 10px; padding: 12px; text-align: center; border: 1px solid var(--border); }
+  .res-stat .n { font-size: 22px; font-weight: 700; }
+  .res-stat .l { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .wrong-list-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .wrong-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .wrong-item .q-num { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+  .wrong-item .q-text { font-size: 13px; line-height: 1.4; margin-bottom: 8px; }
+  .wrong-item .ans-row { display: flex; gap: 8px; }
+  .ans-tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+  .ans-tag.yours { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .ans-tag.correct { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+  .result-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .result-btns button { width: 100%; padding: 14px; border-radius: var(--radius); border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border) !important; }
+
+  /* REVIEW SCREEN */
+  .review-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .review-item .r-chap { font-size: 11px; color: var(--primary); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .review-item .r-num { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .review-item .r-q { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 12px; }
+  .review-item .r-opts { display: flex; flex-direction: column; gap: 6px; }
+  .r-opt { font-size: 13px; padding: 8px 12px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); line-height: 1.3; }
+  .r-opt.is-correct { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4); color: #6ee7b7; font-weight: 600; }
+
+  /* FLASH CARD */
+  .flash-container { perspective: 1000px; padding: 20px 16px; display: flex; justify-content: center; }
+  .flash-card { width: 100%; max-width: 420px; height: 250px; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s; }
+  .flash-card.flipped { transform: rotateY(180deg); }
+  .flash-face { position: absolute; inset: 0; border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; }
+  .flash-front { background: linear-gradient(135deg, #1e3a5f, #1e293b); border: 2px solid var(--primary); }
+  .flash-back { background: linear-gradient(135deg, #064e3b, #1e293b); border: 2px solid var(--success); transform: rotateY(180deg); }
+  .flash-front .hint { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+  .flash-front .q-text { font-size: 15px; font-weight: 600; line-height: 1.5; }
+  .flash-back .ans { font-size: 18px; font-weight: 800; color: var(--success); margin-bottom: 8px; }
+  .flash-back .full-ans { font-size: 14px; color: #a7f3d0; line-height: 1.4; }
+  .flash-nav { display: flex; justify-content: center; align-items: center; gap: 20px; padding: 0 16px 12px; }
+  .flash-nav button { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 20px; width: 46px; height: 46px; cursor: pointer; }
+  .flash-nav .flash-count { font-size: 14px; color: var(--text-muted); font-weight: 600; min-width: 70px; text-align: center; }
+
+  /* SETTINGS / CHAPTER SELECT */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: flex-end; }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet { background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 16px 32px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+  .modal-opts { display: flex; flex-direction: column; gap: 8px; }
+  .modal-opt { padding: 14px 16px; background: var(--surface2); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .modal-opt.active { border-color: var(--primary); background: rgba(79,70,229,0.12); }
+  .modal-opt-label { font-size: 14px; font-weight: 600; }
+  .modal-opt-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .modal-btn { width: 100%; padding: 14px; background: var(--primary); border: none; border-radius: var(--radius); color: white; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 16px; }
+  .count-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+  .count-opt { padding: 8px 16px; background: var(--surface2); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .count-opt.active { border-color: var(--primary); background: rgba(79,70,229,0.15); color: var(--primary); }
+
+  /* TOAST */
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-60px); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 20px; font-size: 14px; font-weight: 600; z-index: 200; transition: transform 0.3s; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* NAV */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: flex; padding: 8px 0 env(safe-area-inset-bottom, 8px); z-index: 50; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 0; color: var(--text-muted); font-size: 10px; font-weight: 600; transition: color 0.15s; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item .nav-icon { font-size: 22px; }
+
+  .home-scroll { flex: 1; overflow-y: auto; padding-bottom: 70px; }
+  .review-scroll { flex: 1; overflow-y: auto; padding: 16px 16px 80px; }
+  .flash-scroll { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+  .flash-top { padding: 16px 16px 0; }
+  .flash-top select { width: 100%; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; }
+  .search-bar { padding: 12px 16px; }
+  .search-bar input { width: 100%; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; outline: none; }
+  .search-bar input:focus { border-color: var(--primary); }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  
+  @media (min-width: 600px) {
+    .question-body, .result-body, .review-scroll, .flash-scroll { max-width: 600px; margin: 0 auto; }
+    .flash-container { max-width: 600px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="screen active">
+  <div class="home-scroll">
+    <div class="home-header">
+      <h1>📡 Ôn Tập Mạng Máy Tính</h1>
+      <p>298 câu hỏi · 5 chương</p>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="num" id="statTotal">0</div><div class="label">Đã học</div></div>
+      <div class="stat-card"><div class="num" id="statCorrect" style="color:var(--success)">0%</div><div class="label">Đúng</div></div>
+      <div class="stat-card"><div class="num" id="statStreak" style="color:var(--warning)">0</div><div class="label">Streak 🔥</div></div>
+    </div>
+    <div class="section-title">Chọn chương</div>
+    <div class="chapter-list" id="chapterList"></div>
+    <div class="section-title">Bắt đầu học</div>
+    <div class="action-grid">
+      <div class="action-btn highlight" onclick="startQuiz('all','random')">
+        <div class="icon">🎲</div>
+        <div class="title">Kiểm tra ngẫu nhiên</div>
+        <div class="desc">Tất cả câu hỏi</div>
+      </div>
+      <div class="action-btn" onclick="openModal('review-wrong')">
+        <div class="icon">❌</div>
+        <div class="title">Ôn câu sai</div>
+        <div class="desc">Tập trung điểm yếu</div>
+      </div>
+      <div class="action-btn" onclick="startFlash('all')">
+        <div class="icon">🃏</div>
+        <div class="title">Flash Card</div>
+        <div class="desc">Học nhanh đáp án</div>
+      </div>
+      <div class="action-btn" onclick="openModal('exam')">
+        <div class="icon">📝</div>
+        <div class="title">Thi thử</div>
+        <div class="desc">30 câu ngẫu nhiên</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="screen">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="quiz-meta">
+      <div class="title" id="quizTitle">Quiz</div>
+      <div class="sub" id="quizSub">Câu 1 / 10</div>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
+  <div class="question-body" id="questionBody">
+    <div class="question-num" id="questionNum"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="option-list" id="optionList"></div>
+    <div id="feedbackBox" style="display:none"></div>
+  </div>
+  <div class="quiz-footer">
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>Chọn đáp án...</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="screen">
+  <div style="background:var(--surface); padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border);">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span style="font-size:16px; font-weight:700;">Kết quả</span>
+  </div>
+  <div class="result-body" id="resultBody"></div>
+</div>
+
+<!-- REVIEW SCREEN -->
+<div id="reviewScreen" class="screen">
+  <div style="background:var(--surface); padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); position:sticky;top:0;z-index:10;">
+    <button class="back-btn" onclick="showTab('home')">←</button>
+    <span style="font-size:16px; font-weight:700;">📚 Xem lại toàn bộ</span>
+  </div>
+  <div class="search-bar">
+    <input type="text" placeholder="🔍 Tìm kiếm câu hỏi..." id="searchInput" oninput="filterReview()">
+  </div>
+  <div style="padding: 0 16px 8px; display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch;" id="reviewChapFilter"></div>
+  <div class="review-scroll" id="reviewList"></div>
+</div>
+
+<!-- FLASH SCREEN -->
+<div id="flashScreen" class="screen">
+  <div style="background:var(--surface); padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border);">
+    <button class="back-btn" onclick="showTab('home')">←</button>
+    <span style="font-size:16px; font-weight:700;">🃏 Flash Card</span>
+  </div>
+  <div class="flash-scroll">
+    <div class="flash-top">
+      <select id="flashChapSelect" onchange="loadFlash()">
+        <option value="all">Tất cả chương</option>
+      </select>
+    </div>
+    <div class="flash-nav" style="padding:12px 16px 0;">
+      <button onclick="prevFlash()">←</button>
+      <span class="flash-count" id="flashCount">1 / 1</span>
+      <button onclick="nextFlash()">→</button>
+    </div>
+    <div class="flash-container">
+      <div class="flash-card" id="flashCard" onclick="flipCard()">
+        <div class="flash-face flash-front" id="flashFront">
+          <div class="hint">Nhấn để xem đáp án</div>
+          <div class="q-text" id="flashQ"></div>
+        </div>
+        <div class="flash-face flash-back" id="flashBack">
+          <div class="ans" id="flashAnsLetter"></div>
+          <div class="full-ans" id="flashAnsFull"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; padding:0 16px 20px; justify-content:center;">
+      <button onclick="shuffleFlash()" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); padding:10px 20px; font-size:14px; cursor:pointer;">🔀 Xáo trộn</button>
+      <button onclick="resetFlash()" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); padding:10px 20px; font-size:14px; cursor:pointer;">🔄 Đặt lại</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="nav-item active" onclick="showTab('home')" id="navHome">
+    <div class="nav-icon">🏠</div><span>Trang chủ</span>
+  </div>
+  <div class="nav-item" onclick="showTab('review')" id="navReview">
+    <div class="nav-icon">📖</div><span>Xem lại</span>
+  </div>
+  <div class="nav-item" onclick="showTab('flash')" id="navFlash">
+    <div class="nav-icon">🃏</div><span>Flash</span>
+  </div>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="e=>e.target===this&&closeModal()">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-handle"></div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const CHAPTERS = [
+  { id: 'ch1', name: 'Chương 1', full: 'TỔNG QUAN', icon: '🌐', color: '#6366f1' },
+  { id: 'ch2', name: 'Chương 2', full: 'MÔ HÌNH OSI & TCP/IP', icon: '🔗', color: '#8b5cf6' },
+  { id: 'ch3', name: 'Chương 3', full: 'KỸ THUẬT MẠNG CỤC BỘ', icon: '🖥️', color: '#06b6d4' },
+  { id: 'ch4', name: 'Chương 4', full: 'LỚP CON MAC', icon: '📡', color: '#10b981' },
+  { id: 'ch5', name: 'Chương 5', full: 'MẠNG TỐC ĐỘ CAO', icon: '⚡', color: '#f59e0b' },
+];
+
+const RAW_QUESTIONS = [
+// CH1: 60 câu
+{ch:'ch1',n:1,q:'Topo mạng cục bộ nào mà tất cả các trạm phân chia chung một đường truyền chính?',opts:['Star','Tree','Cả 3 đều đúng','Bus'],ans:'D'},
+{ch:'ch1',n:2,q:'Mục tiêu kết nối các máy tính thành mạng là cung cấp các .... đa dạng, chia sẻ tài nguyên chung và giảm bớt các chi phí về trang thiết bị',opts:['Dịch vụ mạng','Thiết bị mạng','Mục tiêu mạng','Tài nguyên mạng'],ans:'A'},
+{ch:'ch1',n:3,q:'Thiết bị mạng trung tâm dùng để kết nối các máy tính trong mạng hình sao (STAR)',opts:['Router','Repeater','NIC','Switch / Hub'],ans:'D'},
+{ch:'ch1',n:4,q:'Các trạm hoạt động trong một mạng vừa như máy phục vụ (server) vừa như máy khách (client) có thể tìm thấy trong mạng nào?',opts:['Client / Server','Ethernet','LAN','Peer to Peer'],ans:'D'},
+{ch:'ch1',n:5,q:'Trong kỹ thuật bấm cáp UTP, kiểu bấm chéo dùng để',opts:['Nối PC với PC','Nối Switch với Switch','Nối Hub với Hub','Cả 3 đều đúng'],ans:'D'},
+{ch:'ch1',n:6,q:'Các thành phần cơ bản của kiến trúc mạng là',opts:['Topology','Topology và đường truyền vật lý','Protocols và đường truyền vật lý','Topology và Protocols'],ans:'D'},
+{ch:'ch1',n:7,q:'Nhược điểm của mạng peer to peer là',opts:['Cài đặt phức tạp','Chi phí đắt hơn mạng client – server','Quản trị phức tạp','Không có cơ chế sao chép dữ liệu tập trung'],ans:'D'},
+{ch:'ch1',n:8,q:'Hai mô hình mạng là',opts:['Wire và Wireless','Wire và Server based network','Peer to peer và Wireless','Peer to peer và Client Server'],ans:'D'},
+{ch:'ch1',n:9,q:'Các thành phần tạo nên mạng là:',opts:['Máy tính, hub, switch','Network adapter, cable','Protocol','Tất cả các câu trên'],ans:'D'},
+{ch:'ch1',n:10,q:'Điều gì đúng đối với mạng ngang hàng?',opts:['Cung cấp sự an toàn và mức độ kiểm soát cao hơn mạng dựa trên máy phục vụ','Được khuyến cáo sử dụng cho mạng có từ 10 người dùng trở xuống','Đòi hỏi một máy phục vụ trung tâm có cấu hình mạnh','Người dùng phân bố trong địa bàn rộng'],ans:'B'},
+{ch:'ch1',n:11,q:'Khi sử dụng mạng máy tính ta sẽ được các lợi ích?',opts:['Chia sẻ tài nguyên (ổ cứng, cơ sở dữ liệu, máy in, các phần mềm tiện ích, …)','Quản lý tập trung','Tận dụng năng lực xử lý của các máy tính rỗi kết hợp lại để thực hiện các công việc lớn','Tất cả đều đúng'],ans:'D'},
+{ch:'ch1',n:12,q:'Trong mạng Lan, loại cáp nào được sử dụng phổ biến nhất hiện nay?',opts:['Cáp đồng trục','Cáp STP','Cáp UTP','Cáp quang'],ans:'C'},
+{ch:'ch1',n:13,q:'Nhược điểm của mạng dạng hình sao là',opts:['Khó cài đặt và bảo trì','Khó khắc phục khi lỗi cáp xảy ra, và ảnh hường tới các nút mạng khác','Cần quá nhiều cáp để kết nối tới nút mạng trung tâm','Không có khả năng thay đổi khi đã lắp đặt'],ans:'C'},
+{ch:'ch1',n:14,q:'Đặc điểm của mạng dạng Bus?',opts:['Tất cả các nút mạng kết nối vào nút mạng trung tâm (ví dụ như Hub)','Tất cả các nối kết nối trên cùng một đường truyền vật lý','Tất cả các nút mạng đều kết nối trực tiếp với nhau.','Mỗi nút mạng kết nối với 2 nút mạng còn lại.'],ans:'B'},
+{ch:'ch1',n:15,q:'Mạng LAN dạng hình sao (STAR) khi một máy tính có sự cố thì:',opts:['Sẽ ngừng hoạt động toàn bộ hệ thống','Không ảnh hưởng tới hoạt động toàn bộ hệ thống','Chỉ ảnh hướng đến trạm có sự cố','Chỉ ảnh hướng đến một phần của hệ thống'],ans:'C'},
+{ch:'ch1',n:16,q:'Trang thiết bị mạng trung tâm dùng để kết nối các máy tính trong mạng dạng sao (STAR)?',opts:['Switch/Hub','Router','Repeater','NIC'],ans:'A'},
+{ch:'ch1',n:17,q:'Thiết bị nào sau đây sử dụng tại trung tâm của mạng hình sao?',opts:['Switch','Bridge','Port','Repeater'],ans:'A'},
+{ch:'ch1',n:18,q:'Cáp xoắn đôi UTP sử dụng đầu nối gì?',opts:['RJ11','RJ45','BNC','Tất cả đều đúng'],ans:'B'},
+{ch:'ch1',n:19,q:'Độ dài tối đa cho phép khi sử dụng dây cáp mạng UTP là bao nhiêu mét?',opts:['100','185','200','500'],ans:'A'},
+{ch:'ch1',n:20,q:'Độ dài tối đa cho phép khi sử dụng dây cáp đồng trục mỏng là bao nhiêu mét?',opts:['100','185','200','500'],ans:'B'},
+{ch:'ch1',n:21,q:'Độ dài tối đa cho phép khi sử dụng dây cáp đồng trục dầy là bao nhiêu mét?',opts:['100','185','200','500'],ans:'D'},
+{ch:'ch1',n:22,q:'Phương tiện vật lý nào cho tỷ lệ lỗi ít nhất khi truyền thông tin?',opts:['Cáp đồng trục','Cáp xoắn đôi UTP','Cáp quang','Truyền dẫn không dây (Wireless, Microware).'],ans:'C'},
+{ch:'ch1',n:23,q:'Công nghệ mạng LAN sử dụng phổ biến hiện nay là:',opts:['Token Ring','FDDI','Ethernet','ADSL'],ans:'C'},
+{ch:'ch1',n:24,q:'Giao thức nào trong các giao thức sau dùng trong mô hình mạng LAN?',opts:['TCP/IP','IPX/SPX','NETBEUI','Tất cả đều đúng'],ans:'D'},
+{ch:'ch1',n:25,q:'Giao thức nào trong các giao thức sau dùng trong mô hình mạng WAN?',opts:['TCP/IP','NETBEUI','DLC','Tất cả đều đúng'],ans:'A'},
+{ch:'ch1',n:26,q:'Kết nối các máy tính lại với nhau thành mạng với mục đích',opts:['Chia sẻ tài nguyên, chinh phục khoảng cách và nâng cao độ tin cậy của mạng','Cung cấp đa dịch vụ, đa phương tiện','Đơn giản hoá thiết kế mạng','Đáp ứng nhu cầu người sử dụng'],ans:'A'},
+{ch:'ch1',n:27,q:'Trong mạng hình STAR, khi một máy tính có sự cố thì',opts:['Toàn bộ hệ thống ngừng hoạt động','Không ảnh hưởng đến hoạt động của hệ thống','Chỉ ngừng hoạt động máy tính đó','Chỉ ngừng hoạt động một vài máy tính'],ans:'C'},
+{ch:'ch1',n:28,q:'Mạng kiểu điểm-điểm gọi là mạng',opts:['Lưu và gửi tiếp (Store - and - Forward)','Chuyển mạch kênh','Chuyển mạch gói','Forward - Chuyển tiếp khung'],ans:'A'},
+{ch:'ch1',n:29,q:'Loại cáp xoắn đôi phổ biến nhất được sử dụng trong các mạng LAN là',opts:['UTP (10BaseT)','10 Base T','Cáp đồng trục','Cáp sợi quang'],ans:'A'},
+{ch:'ch1',n:30,q:'Trong quá trình truyền thông, các thực thể trong mạng máy tính khi trao đổi thông tin với nhau phải tuân theo',opts:['Liên kết','Tập các dịch vụ','Không liên kết','Tập các giao thức'],ans:'D'},
+{ch:'ch1',n:31,q:'Mạng máy tính là',opts:['Các máy tính kết nối với nhau bằng đường truyền vật lý','Các máy tính trao đổi thông tin với nhau tuân theo tập giao thức','Các máy tính kết nối với nhau bằng các đường truyền vật lý và hoạt động theo một kiến trúc mạng xác định','Các máy tính kết nối với nhau chia sẻ nguồn thông tin chung'],ans:'C'},
+{ch:'ch1',n:32,q:'Mục tiêu kết nối máy tính thành mạng là',opts:['Chia sẻ tài nguyên mạng, nâng cao độ tin cậy, chinh phục khoảng cách','Chia sẻ phần cứng, phần mềm, nâng cao độ tin cậy, chinh phục khoảng cách','Chia sẻ thông tin, nâng cao độ tin cậy, chinh phục khoảng cách','Cung cấp các dịch vụ mạng đa dạng, chia sẻ tài nguyên, nâng cao độ tin cậy, chinh phục khoảng cách và giảm bớt các chi phí về đầu tư'],ans:'D'},
+{ch:'ch1',n:33,q:'Xu hướng phát triển các dịch vụ mạng máy tính là',opts:['Cung cấp các dịch vụ truy nhập vào các nguồn thông tin ở xa','Phát triển các dịch vụ truyền số liệu','Xu hướng phát triển các dịch vụ truy nhập vào các nguồn thông tin ở xa và giải trí trực tuyến (Online) hiện đại','Phát triển các dịch vụ thoại'],ans:'C'},
+{ch:'ch1',n:34,q:'Khẳng định nào sau đây là đúng nói cấu trúc vật lý của mạng là',opts:['Cấu hình mạng (Topology)','Giao thức mạng (Protocol)','Phương tiện truyền','Các dịch vụ mạng'],ans:'A'},
+{ch:'ch1',n:35,q:'Loại cáp xoắn đôi có vỏ bọc ít bị .......và có tốc độ truyền cao với khoảng cách xa so với cáp xoắn đôi không vỏ bọc',opts:['Nhiễu','Độ trễ','Suy giảm tín hiệu','Mất tín hiệu'],ans:'A'},
+{ch:'ch1',n:36,q:'Cáp sợi quang có khả năng truyền dữ liệu với dung lượng lớn, tốc độ cao hơn so với các loại cáp ...........',opts:['Cáp xoắn đôi có vỏ bọc, không vỏ bọc và cáp đồng trục','Cáp đồng trục','Cáp xoắn đôi có vỏ bọc','Cáp xoắn đôi không vỏ bọc'],ans:'A'},
+{ch:'ch1',n:37,q:'Thiết bị nào là thiết bị dùng để phát sóng không dây',opts:['Access point','Switch','Router','Hub'],ans:'A'},
+{ch:'ch1',n:38,q:'Hệ thống mạng trong phạm vi thành phố hoặc đô thị thuộc loại mạng',opts:['Mạng LAN','Mạng MAN','Mạng WAN','Mạng Internet'],ans:'B'},
+{ch:'ch1',n:39,q:'Mô hình mạng quản lý nào kết nối với nhau không cần máy chủ điều khiển',opts:['Mạng Client/ Server','Mạng ngang hàng','Mạng LAN','Mạng Wan'],ans:'B'},
+{ch:'ch1',n:40,q:'Mô hình mạng quản lý nào kết nối với nhau cần có máy chủ điều khiển',opts:['Mạng ngang hàng','Mạng LAN','Mạng Wan','Mạng Client/ Server'],ans:'D'},
+{ch:'ch1',n:41,q:'Trong kiến trúc mạng nào tất cả các trạm đều dùng chung một đường truyền chính được giới hạn bởi thiết bị đầu cuối (terminator)',opts:['Bus','Star','Ring','Tất cả đều đúng'],ans:'A'},
+{ch:'ch1',n:42,q:'Protocol là',opts:['Các qui tắc để cho phép các máy tính có thể giao tiếp được với nhau','Một trong những thành phần không thể thiếu trong hệ thống mạng','A và B đúng','A và B sai'],ans:'C'},
+{ch:'ch1',n:43,q:'Kiến trúc một mạng LAN có thể là',opts:['RING','BUS','STAR','Có thể phối hợp cả A, B và C'],ans:'D'},
+{ch:'ch1',n:44,q:'Mô tả nào sau đây dành cho mạng hình sao (star)',opts:['Truyền dữ liệu qua cáp đồng trục','Mỗi nút mạng đều kết nối trực tiếp với tất cả các nút khác','Có một nút trung tâm và các nút mạng khác kết nối đến','Các nút mạng sử dụng chung một đường cáp'],ans:'C'},
+{ch:'ch1',n:45,q:'Khẳng định nào sau đây là đúng nói cấu trúc vật lý của mạng là:',opts:['Cấu hình mạng (Topology)','Các dịch vụ mạng.','Phương tiện truyền','Giao thức mạng (Protocol).'],ans:'A'},
+{ch:'ch1',n:46,q:'Mạng có cấu trúc kiểu điểm - điểm có nhược điểm sau:',opts:['Độ trễ lớn, tốn nhiều thời gian để thiết lập đường truyền và xử lý tại các nút mạng.','Khả năng đụng độ thông tin thấp.','Hiệu suất sử dụng đường truyền thấp, chiếm dụng nhiều tài nguyên','Tốc độ trao đổi thông tin thấp.'],ans:'A'},
+{ch:'ch1',n:47,q:'Trong kỹ thuật chuyển mạch kênh, trước khi trao đổi thông tin, hệ thống sẽ thiết lập kết nối giữa 2 thực thể bằng một.......',opts:['Đường truyền vật lý.','Kết nối ảo.','Đường truyền logic','Đường ảo.'],ans:'A'},
+{ch:'ch1',n:48,q:'Khẳng định nào sau đây là đúng khi nói về truyền dữ liệu theo phương thức hướng liên kết:',opts:['Có độ tin cậy cao, đảm bảo chất lượng dịch vụ và có xác nhận','Có xác nhận, không kiểm soát lỗi, kiểm soát luồng','Không cần độ tin cậy cao, chất lượng dịch vụ thấp.','Độ tin cậy cao, không xác nhận'],ans:'A'},
+{ch:'ch1',n:49,q:'Những khẳng định nào sau đây là đúng khi nói về chức năng của giao thức:',opts:['Tất cả đều đúng','Đóng gói, phân đoạn và hợp lại. Điều khiển liên kết và giám sát.','Tiếp nhận, lưu trữ, xử lý và trao đổi thông tin.','Điều khiển lưu lượng và điều khiển lỗi. Đồng bộ hoá và địa chỉ hoá.'],ans:'A'},
+{ch:'ch1',n:50,q:'Trong mạng Ring, tín hiệu được lưu chuyển trên vòng theo các liên kết ….. giữa các node.',opts:['Điểm – điểm','Đa điểm - điểm','Đa điểm – đa điểm','Tất cả đều đúng'],ans:'A'},
+{ch:'ch1',n:51,q:'Nhược điểm của mạng chuyển mạch gói:',opts:['Hiệu suất thấp','Tái tạo lại thông báo','Chậm','Tất cả đều sai'],ans:'D'},
+{ch:'ch1',n:52,q:'Nhược điểm của mạng kiểu điểm - điểm là hiệu suất sử dụng đường truyền thấp. Chiếm dụng nhiều tài nguyên và .... để thiết lập đường truyền để xử lý tại các node.',opts:['Tiêu tốn nhiều thời gian','Đụng độ (Collision)','Tài nguyên','Độ trễ lớn.'],ans:'A'},
+{ch:'ch1',n:53,q:'Hình thức kết nối nào cho phép một máy có thể sử dụng tài nguyên của bất kỳ máy tính nào trong một mạng:',opts:['Peer - to – Peer','Client – Server','Point to Point Protocol','MultiPoint to MultiPoint Protocol'],ans:'A'},
+{ch:'ch1',n:54,q:'Các topology nào dưới đây là kết nối kiểu Broadcast',opts:['Star và Satellite','Bus và loop','Ring và Bus','Mesh và Tree'],ans:'C'},
+{ch:'ch1',n:55,q:'Điều nào dưới đây mô tả kiểu kết nối Point to point',opts:['Tất cả các ý đều đúng.','Mạng kiểu này còn được gọi là mạng lưu trữ và chuyển tiếp.','Topo dạng star là kết nối kiểu point to point','Các đường truyền nối từng cặp nút lại với nhau.'],ans:'A'},
+{ch:'ch1',n:56,q:'Những yếu tố nào sau đây liên quan đến đường truyền vật lý.',opts:['Tất cả các đều đúng.','Độ suy hao','Độ nhiễu điện từ','Thông lượng'],ans:'A'},
+{ch:'ch1',n:57,q:'Đường truyền vật lí được chia thành:',opts:['Hai môi trường: Môi trường hữu tuyến, môi trường vô tuyến.','Cáp đồng trục và cáp sợi quang, cáp xoắn đôi','Cáp đồng trục và cáp sợi quang','Cáp sợi quang'],ans:'A'},
+{ch:'ch1',n:58,q:'Điều nào dưới đây mô tả kiểu kết nối Point to point (lần 2)',opts:['Tất cả các ý đều đúng.','Mạng kiểu này còn được gọi là mạng lưu trữ và chuyển tiếp.','Topo dạng star là kết nối kiểu point to point','Các đường truyền nối từng cặp nút lại với nhau.'],ans:'A'},
+{ch:'ch1',n:59,q:'Khái niệm giao thức (Protocol)?',opts:['Là tập hợp các qui tắc, qui ước mà tất cả các thực thể tham gia truyền thông trên mạng phải tuân theo.','Là công cụ cho phép máy tính Macintosh và máy tính PC có thể trao đổi thông tin với nhau.','Là một chương trình biên dịch cho phép các loại máy tính khác nhau có thể trao đổi thông tin với nhau.','Là ngôn ngữ mà tất cả các máy tính trên mạng phải sử dụng để trao đổi thông tin với các máy khác.'],ans:'A'},
+{ch:'ch1',n:60,q:'Liên mạng có thể được liên kết bởi LAN to LAN, LAN to WAN và .....',opts:['WAN to WAN.','Mạng ISDN','Mạng chuyển gói','Mạng chuyển mạch kênh'],ans:'A'},
+// CH2: 170 câu (61-229 + câu 1262)
+{ch:'ch2',n:61,q:'Byte đầu tiên của một địa chỉ IP có dạng: 11000001. Vậy nó thuộc lớp nào?',opts:['Lớp D','Lớp E','Lớp A','Lớp C'],ans:'D'},
+{ch:'ch2',n:62,q:'Byte đầu tiên của một địa chỉ IP có dạng: 10100001. Vậy nó thuộc lớp nào?',opts:['Lớp E','Lớp D','Lớp C','Lớp B'],ans:'D'},
+{ch:'ch2',n:63,q:'Byte đầu tiên của một địa chỉ có dạng: 00000001. Vậy nó thuộc lớp nào?',opts:['Lớp D','Lớp B','Lớp C','Lớp A'],ans:'D'},
+{ch:'ch2',n:64,q:'Phương thức nào mà trong đó cả hai bên đều có thể đồng thời gửi dữ liệu đi',opts:['Simplex','Half-Duplex','Phương thức khác','Full-Duplex'],ans:'D'},
+{ch:'ch2',n:65,q:'Địa chỉ IP nào sau đây là hợp lệ',opts:['192.168.1.2','255.255.255.255','230.20.30.40','Cả 3 đều đúng'],ans:'D'},
+{ch:'ch2',n:66,q:'Địa chỉ IP nào sau đây là địa chỉ quảng bá cho một mạng bất kỳ?',opts:['172.16.255.255','10.255.255.255','230.20.30.255','255.255.255.255'],ans:'D'},
+{ch:'ch2',n:67,q:'Địa chỉ 129.219.255.255 là địa chỉ gì?',opts:['Host lớp A','Broadcast lớp A','Host lớp B','Broadcast lớp B'],ans:'D'},
+{ch:'ch2',n:68,q:'Địa chỉ 29.219.255.255 là địa chỉ gì?',opts:['Broadcast lớp B','Broadcast lớp A','Host lớp B','Host lớp A'],ans:'D'},
+{ch:'ch2',n:69,q:'Trong kiến trúc phân tầng mạng, tầng nào có liên kết vật lí',opts:['Tầng 2','Tầng 3','Tầng 5','Tầng 1'],ans:'D'},
+{ch:'ch2',n:70,q:'Lớp B cho phép mượn tối đa bao nhiêu bit cho subnet',opts:['8','6','2','14'],ans:'D'},
+{ch:'ch2',n:71,q:'Lớp C cho phép mượn tối đa bao nhiêu bit cho subnet',opts:['8','4','2','6'],ans:'D'},
+{ch:'ch2',n:72,q:'Các yêu cầu tối thiểu cho việc định địa chỉ trong một mạng dựa trên giao thức TCP',opts:['IP address, subnet mask và default gateway','MAC address và subnet mask','IP address','IP address và subnet mask'],ans:'A'},
+{ch:'ch2',n:73,q:'Giao thức nào sau đây thuộc tầng internet trong mô hình mạng TCP/IP',opts:['FTP','UDP','TCP','IP'],ans:'D'},
+{ch:'ch2',n:74,q:'Tầng nào dưới đây thiết lập, duy trì, hủy bỏ các giao dịch giữa các thực thể đầu cuối:',opts:['Tầng mạng','Tầng liên kết dữ liệu','Tầng vật lý','Tầng phiên'],ans:'D'},
+{ch:'ch2',n:75,q:'Mục tiêu của việc phân tích, thiết kế các mạng máy tính theo quan điểm phân tầng là',opts:['Để dễ dàng cho việc quản trị mạng','Để nâng cấp hệ thống mạng dễ dàng hơn','Không phải các lý do trên','Để giảm độ phức tạp của việc thiết kế và cài đặt mạng'],ans:'D'},
+{ch:'ch2',n:76,q:'Cho biết các IP cùng mạng với địa chỉ IP sau 172.16.1.2. Biết tất cả IP có cùng subnet mask là 255.255.255.0',opts:['172.16.4.3','172.17.1.1','172.16.2.2','172.16.1.3'],ans:'D'},
+{ch:'ch2',n:77,q:'Đơn vị dữ liệu do tầng liên kết dữ liệu quản lý là',opts:['Bit','Packet','Segment','Frame'],ans:'D'},
+{ch:'ch2',n:78,q:'Hệ thống mạng mở được đề nghị bởi hiệp hội',opts:['IOS','OSI','OIS','ISO'],ans:'D'},
+{ch:'ch2',n:79,q:'Kiến trúc mạng dùng mô hình 7 lớp',opts:['IOS','ISO','OIS','OSI'],ans:'D'},
+{ch:'ch2',n:80,q:'Cho địa chỉ mạng 192.168.2.0, subnet mask 255.255.255.240. Hỏi có bao nhiêu host trong mạng?',opts:['255','16','254','14'],ans:'D'},
+{ch:'ch2',n:81,q:'Xác định subnet mask để 2 IP 172.16.1.2 và 172.16.3.1 cùng mạng',opts:['255.255.254.0','255.255.255.0','255.255.240.0','255.255.0.0'],ans:'D'},
+{ch:'ch2',n:82,q:'Một mạng con lớp B mượn 5 bit để chia subnet thì subnet mask sẽ là',opts:['255.248.0.0','255.255.0.0','255.255.255.248','255.255.248.0'],ans:'D'},
+{ch:'ch2',n:83,q:'Tầng hai trong mô hình OSI tách luồng bit từ tầng vật lý chuyển lên thành',opts:['PSU','Segment','Packet','Frame'],ans:'D'},
+{ch:'ch2',n:84,q:'Mô hình phân lớp OSI có bao nhiêu lớp?',opts:['2','4','5','7'],ans:'D'},
+{ch:'ch2',n:85,q:'Các đơn vị dữ liệu giao thức trong lớp 3 của mô hình OSI được gọi là',opts:['Message','Frame','Segment','Packet'],ans:'D'},
+{ch:'ch2',n:86,q:'Một mạng con lớp A mượn 5 bit để chia subnet thì subnetmask là',opts:['255.255.255.248','255.255.255.1','255.255.255.128','255.248.0.0'],ans:'D'},
+{ch:'ch2',n:87,q:'Một mạng con lớp A mượn 7 bit để chia subnet thì subnet mask sẽ là',opts:['255.255.254.192','255.248.0.0','255.255.255.254','255.254.0.0'],ans:'D'},
+{ch:'ch2',n:88,q:'Một mạng con lớp A cần chứa tối thiểu 255 host sử dụng subnet mask nào sau đây',opts:['255.0.0.255','255.255.255.240','255.255.255.192','255.255.254.0'],ans:'D'},
+{ch:'ch2',n:89,q:'Một mạng con lớp B cần chia thành 9 mạng con sử dụng subnet mask nào sau đây',opts:['255.240.255.0','255.224.255.0','255.255.255.224','255.255.240.0'],ans:'D'},
+{ch:'ch2',n:90,q:'Hãy cho biết thứ tự của 7 tầng trong mô hình mạng OSI',opts:['Application-Presentation-Session-Network-Transport-Datalink-Physical','Physical-Datalink-Transport-Network-Session-Presentation-Application','Application-Presentation-Network-Session-Transport-Datalink-Physical','Application-Presentation-Session-Transport-Network-Datalink-Physical'],ans:'D'},
+{ch:'ch2',n:91,q:'Cho địa chỉ mạng 192.168.2.0, subnet mask 255.255.255.252. Hỏi có bao nhiêu host trong mạng?',opts:['14','255','4','2'],ans:'D'},
+{ch:'ch2',n:92,q:'Một octet của địa chỉ IP là',opts:['một bit','tám byte','hai byte','một byte'],ans:'D'},
+{ch:'ch2',n:93,q:'Tầng nào của mô hình OSI có thể giao tiếp trực tiếp với tầng đối diện của hệ thống máy tính khác?',opts:['Application','Datalink','Transport','Physical'],ans:'D'},
+{ch:'ch2',n:94,q:'Một router làm việc ở tầng nào trong mô hình mạng OSI',opts:['Datalink','Transport','Presentation','Network'],ans:'D'},
+{ch:'ch2',n:95,q:'Tầng nào thực hiện việc chọn đường và chuyển tiếp thông tin, thực hiện kiểm soát luồng dữ liệu và cắt, hợp dữ liệu?',opts:['Session','Transport','Datalink','Network'],ans:'D'},
+{ch:'ch2',n:96,q:'Chức năng của tầng trình bày là chuyển đổi',opts:['cấu trúc thông tin về cấu trúc khung','khuôn dạng của gói tin','các phiên truyền thông giữa các thực thể','ngôn ngữ người sử dụng về ngôn ngữ chung của mạng'],ans:'D'},
+{ch:'ch2',n:97,q:'Tầng nào của mô hình OSI liên quan đến các dịch vụ hỗ trợ trực tiếp phần mềm truyền file, truy xuất cơ sở dữ liệu và email',opts:['Network','Transport','Physical','Application'],ans:'D'},
+{ch:'ch2',n:98,q:'Giao thức nào chuyển đổi datagrams mà không có thông tin ACK hoặc truyền đảm bảo',opts:['TCP','ASP','TCPIP','UDP'],ans:'D'},
+{ch:'ch2',n:99,q:'Cái gì được sử dụng trong giao thức để tách host id khỏi network id',opts:['network address (địa chỉ mạng)','node address (địa chỉ host)','default gateway','subnet mask'],ans:'D'},
+{ch:'ch2',n:100,q:'Cấu trúc khuôn dạng của IP lớp B là',opts:['Bit 1-2: 11, bit 3-8: NetID, 9-32: HostID','Bit 1: 0, bit 2-16: NetID, bit 17-32: HostID','Bit 1-2: 11, bit 3-16: NetID, bit 17-32: HostID','Bit 1-2: 10, bit 3-16: NetID, bit 17-32: HostID'],ans:'D'},
+{ch:'ch2',n:101,q:'Giao thức nào cung cấp tính năng vận chuyển gói tin có độ tin cậy cao?',opts:['UDP','ARP','IP','TCP'],ans:'D'},
+{ch:'ch2',n:102,q:'Giao thức TCP hoạt động cùng tầng với những giao thức nào sau đây',opts:['ARP','IP','FTP','UDP'],ans:'D'},
+{ch:'ch2',n:103,q:'Điều khiển các cuộc liên lạc là chức năng của tầng nào?',opts:['Tầng vật lý (physical)','Tầng mạng (network)','Tầng trình bày (Presentation)','Tầng phiên (session)'],ans:'D'},
+{ch:'ch2',n:104,q:'Tầng nào xác định giao diện giữa người sử dụng và môi trường OSI',opts:['Tầng trình bày','Tầng phiên','Tầng vận chuyển','Tầng ứng dụng'],ans:'D'},
+{ch:'ch2',n:105,q:'Chức năng của tầng mạng là',opts:['Thực hiện chuyển mạch','Kiểm soát lỗi và luồng dữ liệu','Đóng gói dữ liệu','Thực hiện chọn đường'],ans:'D'},
+{ch:'ch2',n:106,q:'Chức năng của tầng liên kết dữ liệu là',opts:['Đóng gói dữ liệu','Chọn đường','Vận chuyển thông tin giữa các máy chủ (end to end)','Tạo khung thông tin (Frame)'],ans:'D'},
+{ch:'ch2',n:107,q:'Chức năng của tầng vật lý là',opts:['Kiểm soát lỗi và luồng dữ liệu','Tạo khung thông tin','Phân mảnh và đóng gói dữ liệu','Đảm bảo các yêu cầu truyền/nhận các chuỗi bit qua các phương tiện vật lý'],ans:'D'},
+{ch:'ch2',n:108,q:'Kiểm soát lỗi và kiểm soát luồng dữ liệu được thực hiện bởi',opts:['Tầng mạng','Tầng vật lý','Tầng vận chuyển','Tầng liên kết dữ liệu'],ans:'D'},
+{ch:'ch2',n:109,q:'Giao thức UDP được sử dụng cho những ứng dụng',opts:['Đòi hỏi độ tin cậy cao','Yêu cầu độ trễ nhỏ','Có yêu cầu liên kết','Không yêu cầu liên kết'],ans:'B'},
+{ch:'ch2',n:110,q:'Liên mạng có thể được liên kết bởi LAN to LAN, LAN to WAN và',opts:['Mạng chuyển mạch kênh','Mạng chuyển mạch gói','Mạng ISDN','WAN to WAN'],ans:'D'},
+{ch:'ch2',n:111,q:'Tầng con điều khiển truy nhập MAC là tầng con của tầng nào trong mô hình OSI',opts:['Application','Physical','Network','Datalink'],ans:'D'},
+{ch:'ch2',n:112,q:'Lớp nào cung cấp phương tiện để truyền thông tin qua liên kết vật lý đảm bảo tin cậy',opts:['Physical','Network','Transport','Datalink'],ans:'D'},
+{ch:'ch2',n:113,q:'Tầng nào của mô hình OSI không cung cấp việc kiểm soát luồng dữ liệu?',opts:['Data link','Transport','Network','Presentation'],ans:'D'},
+{ch:'ch2',n:114,q:'Tầng 2 của mô hình TCP/IP có tên gọi là gì?',opts:['Datalink','Network Access','Network','Internet'],ans:'D'},
+{ch:'ch2',n:115,q:'Mô hình TCP/IP có mấy tầng?',opts:['7','5','3','4'],ans:'D'},
+{ch:'ch2',n:116,q:'Địa chỉ ip 203.168.1.240 có subnet mask mặc định là',opts:['255.0.0.0','255.255.0.0','255.255.255.240','255.255.255.0'],ans:'D'},
+{ch:'ch2',n:117,q:'Địa chỉ ip 169.254.0.0 với subnet mask 255.255.0.0 được gọi là',opts:['Địa chỉ host','Địa chỉ broadcast','Không phải là địa chỉ IP','Địa chỉ mạng'],ans:'D'},
+{ch:'ch2',n:118,q:'Cho biết giá trị subnet mask hợp lệ trong các giá trị sau',opts:['255.0.255.0','255.3.0.0','255.128.255.0','255.255.255.128'],ans:'D'},
+{ch:'ch2',n:119,q:'Cho biết tên gọi của tầng 3 trong mô hình mạng TCP/IP',opts:['Network','Network Access','Application','Transport'],ans:'D'},
+{ch:'ch2',n:120,q:'OSI là viết tắt của từ',opts:['Open System Internet','Open Server Internet','Open System International','Open System Interconnection'],ans:'D'},
+{ch:'ch2',n:121,q:'Trong mô hình TCP/IP, tầng nào tạo địa chỉ dữ liệu cho các tiểu mạng dựa trên địa chỉ phần cứng vật lý',opts:['Internet','Transport','Application','Network Access'],ans:'D'},
+{ch:'ch2',n:122,q:'Trong mô hình TCP/IP, chức năng của tầng Internet là gì?',opts:['Quản lý các giao thức, như hỗ trợ việc trình bày, mã hóa dữ liệu, quản lý cuộc gọi','Định dạng kiểu dữ liệu','Đảm nhiệm việc vận chuyển từ nguồn tới đích','Đảm nhiệm việc chọn đường đi tốt nhất cho các gói tin'],ans:'D'},
+{ch:'ch2',n:123,q:'Trong mô hình OSI, tầng nào cung cấp việc kiểm tra lỗi trong quá trình truyền dữ liệu:',opts:['Physical','Presentation','Application','Transport'],ans:'D'},
+{ch:'ch2',n:124,q:'Khẳng định nào sau đây là đúng khi nói về tên gọi loại máy chủ cung cấp dịch vụ thư điện tử?',opts:['Web Server','Mail Server','FTP Server','Proxy'],ans:'B'},
+{ch:'ch2',n:125,q:'Mạng Internet là:',opts:['Mạng của các máy tính toàn cầu kết nối lại với nhau theo giao thức TCP/IP','Mạng diện rộng','Mạng máy tính toàn cầu','Mạng của các mạng con kết nối lại với nhau'],ans:'A'},
+{ch:'ch2',n:126,q:'Cho biết ứng dụng nào thuộc loại Client/Server?',opts:['WWW (world wide web)','WinWord','Excel','Photoshop'],ans:'A'},
+{ch:'ch2',n:1262,q:'Phát biểu nào sau đây về việc phân chia các hoạt động mạng thành nhiều tầng là SAI?',opts:['Giảm độ phức tạp.','Chuẩn hoá các giao diện.','Đơn giản hoá việc giảng dạy và học tập.','Cho phép người dùng lựa chọn bất kỳ phân tầng nào thích hợp và cài đặt cho hệ thống mạng của mình.'],ans:'D'},
+{ch:'ch2',n:127,q:'Mô hình phân lớp OSI có bao nhiêu tầng (layer)?',opts:['7','4','5','2'],ans:'A'},
+{ch:'ch2',n:128,q:'Lớp nào (Layer) trong mô hình OSI chịu trách nhiệm mã hoá (encryption) dữ liệu?',opts:['Application','Presentation','Session','Transport'],ans:'B'},
+{ch:'ch2',n:129,q:'Routers làm việc ở lớp nào trong mô hình OSI?',opts:['Layer 1','Layer 2','Layer 3','Layer 4'],ans:'C'},
+{ch:'ch2',n:130,q:'Trình tự đóng gói dữ liệu khi truyền từ máy này đến máy khác?',opts:['Data, frame, packets, segments, bits','Data, packet, segments, frames, bits','Data, segments, frames, packets, bits','Data, segments, packet, frames, bits'],ans:'D'},
+{ch:'ch2',n:131,q:'Tầng nào trong mô hình OSI làm việc với các tín hiệu điện?',opts:['Data Link','Network','Physical','Transport'],ans:'C'},
+{ch:'ch2',n:132,q:'Giao thức nào thuộc tầng Application:',opts:['IP','HTTP','ICMP','TCP'],ans:'B'},
+{ch:'ch2',n:133,q:'Phát biểu nào sau đây mô tả đúng nhất cho tầng Application?',opts:['Mã hoá dữ liệu','Cung cấp những dịch vụ mạng cho những ứng dụng của người dùng','Sử dụng địa chỉ vật lý để cung cấp cho việc truyền dữ liệu và thông báo lỗi, kiến trúc mạng và điều khiển việc truyền','Cung cấp những tín hiệu điện và những tính năng cho việc liên kết và duy trì liên kết giữa những hệ thống'],ans:'B'},
+{ch:'ch2',n:134,q:'Đơn vị dữ liệu ở lớp Presentation?',opts:['Byte','Data','Frame','Packet'],ans:'B'},
+{ch:'ch2',n:135,q:'Các tầng của mô hình OSI theo thứ tự từ thấp lên trên?',opts:['Vật lý, liên kết dữ liệu, mạng, phiên, vận tải, trình diễn và ứng dụng.','Vật lý, liên kết dữ liệu, vận tải, mạng, phiên, trình diễn và ứng dụng.','Vật lý, liên kết dữ liệu, mạng, vận tải, phiên, trình diễn và ứng dụng.','Vật lý, liên kết dữ liệu, mạng, TCP, IP, phiên và ứng dụng'],ans:'C'},
+{ch:'ch2',n:136,q:'Thứ tự các tầng (layer) của mô hình OSI theo thứ tự từ trên xuống là:',opts:['Application, Presentation, Session, Transport, Data Link, Network, Physical','Application, Presentation, Session, Network, Transport, Data Link, Physical','Application, Presentation, Session, Transport, Network, Data Link, Physical','Application, Presentation, Transport, Session, Data Link, Network, Physical'],ans:'C'},
+{ch:'ch2',n:137,q:'Chức năng của tầng trình bày là chuyển đổi:',opts:['Ngôn ngữ người sử dụng về ngôn ngữ chung của mạng.','Cấu trúc thông tin về cấu trúc khung.','Khuôn dạng của gói tin.','Các phiên truyền thông giữa các thực thể.'],ans:'A'},
+{ch:'ch2',n:138,q:'Chức năng của tầng vận chuyển?',opts:['Vận chuyển thông tin giữa các máy chủ (End to End)','Kiểm soát lỗi và luồng dữ liệu.','Đóng gói và vận chuyển thông tin.','Phân mảnh và đóng gói dữ liệu.'],ans:'A'},
+{ch:'ch2',n:139,q:'Chức năng của tầng mạng là?',opts:['Thực hiện chọn đường.','Thực hiện chuyển mạch.','Kiểm soát lỗi và luồng dữ liệu.','Đóng gói dữ liệu.'],ans:'A'},
+{ch:'ch2',n:140,q:'Chức năng của tầng liên kết dữ liệu?',opts:['Tạo khung thông tin (Frame)','Đóng gói dữ liệu','Chọn đường','Vận chuyển thông tin giữa các máy chủ (End to End)'],ans:'A'},
+{ch:'ch2',n:141,q:'Chức năng của tầng vật lý?',opts:['Đảm bảo các yêu cầu truyền/nhận các chuỗi bít qua các phương tiện vật lý.','Kiểm soát lỗi và luồng dữ liệu.','Tạo khung thông tin.','Phân mảnh và đóng gói dữ liệu.'],ans:'A'},
+{ch:'ch2',n:142,q:'Các giao thức ứng dụng hoạt động trên tầng nào?',opts:['Tầng trình bày','Tầng phiên.','Tầng ứng dụng','Tầng liên kết dữ liệu'],ans:'C'},
+{ch:'ch2',n:143,q:'Frame là dữ liệu ở tầng (layer) nào?',opts:['Physical','Network','Data Link','Transport'],ans:'C'},
+{ch:'ch2',n:144,q:'Tầng Network (cụ thể trong tầng IP) chịu trách nhiệm?',opts:['Dựa trên địa chỉ IP đích có trong packet mà quyết định chọn đường thích hợp cho packet','Quyết định đích đến của packet','Phát hiện packet bị mất và cho gởi lại packet mất','Chia nhỏ packet thành các frame'],ans:'A'},
+{ch:'ch2',n:145,q:'Giao thức IP là giao thức?',opts:['Không liên kết','Hướng liên kết','Đòi hỏi độ tin cậy cao trong quá trình trao đổi thông tin','Yêu cầu kiểm soát luồng và kiểm soát lỗi'],ans:'A'},
+{ch:'ch2',n:146,q:'Giao thức TCP hoạt động cùng tầng với những giao thức nào?',opts:['ARP, RARP','UDP','TELNET, FTP','IP, ARP'],ans:'B'},
+{ch:'ch2',n:147,q:'Cáp đồng trục sử dụng đầu nối gì?',opts:['RJ45','RJ11','BNC','Tất cả đều sai'],ans:'C'},
+{ch:'ch2',n:148,q:'Để kết nối hai máy tính với nhau ta có thể sử dụng',opts:['Hub','Switch','Nối cáp trực tiếp','Tất cả đều đúng'],ans:'D'},
+{ch:'ch2',n:149,q:'Thiết bị nào hoạt động ở tầng Physical',opts:['Switch','Card mạng','Hub, Repeater','Router'],ans:'C'},
+{ch:'ch2',n:150,q:'Trang thiết bị mạng nào làm giảm bớt sự va chạm (collisions)?',opts:['Hub','NIC','Switch','Transceiver'],ans:'C'},
+{ch:'ch2',n:151,q:'Độ dài của địa chỉ MAC là?',opts:['8 bits','24 bits','36 bits','48 bits'],ans:'D'},
+{ch:'ch2',n:152,q:'Phương thức nào mà trong đó cả hai bên đều có thể đồng thời gửi dữ liệu đi?',opts:['Full – duplex','Simplex','Half – duplex','Phương thức khác'],ans:'A'},
+{ch:'ch2',n:153,q:'Thiết bị mạng nào sau đây là không thể thiếu được trong mạng Internet (là thành phần cơ bản tạo lên mạng INTERNET)',opts:['HUB','SWITCH','Modem','BRIDGE'],ans:'C'},
+{ch:'ch2',n:154,q:'Chọn định nghĩa ĐÚNG về địa chỉ MAC?',opts:['Được ghi sẳn trên card mạng (NIC)','Do người quản trị mạng khai báo','A và B đúng','A và B sai'],ans:'A'},
+{ch:'ch2',n:155,q:'Phát biểu nào sau đây là đúng nhất cho Switch?',opts:['Sử dụng địa chỉ vật lý và hoạt động tại tầng Physical của mô hình OSI','Sử dụng địa chỉ vật lý và hoạt động tại tầng Network của mô hình OSI','Sử dụng địa chỉ vật lý và hoạt động tại tầng Data Link của mô hình OSI','Sử dụng địa chỉ IP và hoạt động tại tầng Network của mô hình OSI'],ans:'C'},
+{ch:'ch2',n:156,q:'Router là 1 thiết bị dùng để?',opts:['Định tuyến giữa các mạng','Mở rộng một hệ thống mạng','Lọc các gói tin dư thừa','Cả 3 đều đúng'],ans:'D'},
+{ch:'ch2',n:157,q:'Nếu lấy 1 địa chỉ lớp B để chia subnet với netmask là 255.255.240.0 thì có bao nhiêu subnets có thể sử dụng được (useable subnets)?',opts:['2','6','14','30'],ans:'C'},
+{ch:'ch2',n:158,q:'Nếu 4 PCs kết nối với nhau thông qua HUB thì cần bao nhiêu địa chỉ IP cho 5 thiết bị mạng này?',opts:['1','2','4','5'],ans:'C'},
+{ch:'ch2',n:159,q:'Địa chỉ nào là địa chỉ Broadcast của lớp C?',opts:['190.12.253.255','190.44.255.255','221.218.253.255','129.219.145.255'],ans:'C'},
+{ch:'ch2',n:160,q:'TCP làm việc ở lớp nào của mô hình OSI?',opts:['Layer 4','Layer 5','Layer 6','Layer 7'],ans:'A'},
+{ch:'ch2',n:161,q:'Giao thức nào dưới đây không đảm bảo dữ liệu gửi đi có tới máy nhận hoàn chỉnh hay không?',opts:['TCP','ASP','ARP','UDP'],ans:'D'},
+{ch:'ch2',n:162,q:'Địa chỉ IP nào sau đây là hợp lệ?',opts:['192.168.1.2','222.255.255.254','10.20.30.40','Tất cả đều hợp lệ'],ans:'D'},
+{ch:'ch2',n:163,q:'Địa chỉ IP nào sau đây không được dùng để kết nối trực tiếp trong mạng Internet?',opts:['127.0.0.1','192.168.98.20','201.134.1.2','Tất cả các câu trên'],ans:'D'},
+{ch:'ch2',n:164,q:'Địa chỉ IP nào sau đây KHÔNG thuộc lớp C?',opts:['190.184.254.20','195.148.21.10','225.198.20.10','A và C'],ans:'D'},
+{ch:'ch2',n:165,q:'Địa chỉ IP nào sau đây thuộc lớp C?',opts:['190.184.254.20','195.148.21.10','225.198.20.10','A và B đúng'],ans:'B'},
+{ch:'ch2',n:166,q:'Địa chỉ IP 192.168.1.1 là địa chỉ:',opts:['Thuộc lớp B','Thuộc lớp C','Là địa chỉ riêng','B và C đúng'],ans:'D'},
+{ch:'ch2',n:167,q:'Trong mạng máy tính dùng giao thức TCP/IP và đều dùng Subnet Mask là 255.255.255.0 thì cặp máy tính nào sau đây liên thông?',opts:['192.168.1.3 và 192.168.100.1','192.168.100.15 và 192.186.100.16','192.168.15.1 và 192.168.15.254','172.25.11.1 và 172.26.11.2'],ans:'C'},
+{ch:'ch2',n:168,q:'Trong mạng máy tính dùng giao thức TCP/IP và Subnet Mask là 255.255.255.224. Địa chỉ broadcast của mạng nếu một máy tính có địa chỉ 192.168.1.1?',opts:['192.168.1.31','192.168.1.255','192.168.1.15','192.168.1.96'],ans:'A'},
+{ch:'ch2',n:169,q:'Trong các địa chỉ sau, chọn địa chỉ không nằm cùng đường mạng với các địa chỉ còn lại (mask 255.255.255.240):',opts:['203.29.100.100','203.29.103.113','203.29.100.110','203.29.100.98'],ans:'B'},
+{ch:'ch2',n:170,q:'Địa chỉ nào sau đây thuộc lớp A?',opts:['172.29.14.10','10.1.1.1','140.8.8.8','203.5.6.7'],ans:'B'},
+{ch:'ch2',n:171,q:'Những địa chỉ nào thuộc về lớp A?',opts:['10001100 11001100 11111111 01011010','11001111 11110000 10101010 01010101','01111010 10100101 11000011 11100011','11011010 10101010 01010101 11110011'],ans:'C'},
+{ch:'ch2',n:172,q:'Việt Nam được trung tâm thông tin Châu Á Thái bình dương APNIC phân địa chỉ IP thuộc lớp nào?',opts:['Lớp A','Lớp B','Lớp C','Lớp D'],ans:'C'},
+{ch:'ch2',n:173,q:'Byte đầu tiên của một địa chỉ IP có dạng: 11000001. Vậy nó thuộc lớp nào?',opts:['Lớp D','Lớp E','Lớp C','Lớp A'],ans:'C'},
+{ch:'ch2',n:174,q:'Chọn phát biểu ĐÚNG về địa chỉ IP?',opts:['Địa chỉ IP 101.10.10.0 thuộc lớp B','Địa chỉ IP 192.10.10.1 thuộc lớp C','Địa chỉ IP 129.10.10.5 thuộc lớp A','Địa chỉ IP 223.10.10.0 thuộc lớp D'],ans:'B'},
+{ch:'ch2',n:175,q:'Các protocol TCP và UDP hoạt động ở tầng nào?',opts:['Transport','Network','Application','Presentation'],ans:'A'},
+{ch:'ch2',n:176,q:'Để cấp phát động địa chỉ IP, ta có thể sử dụng dịch vụ có giao thức nào?',opts:['Dùng giao thức DHCP','Dùng giao thức DNS','Dùng giao thức FTP','Dùng giao thức HTTP'],ans:'A'},
+{ch:'ch2',n:177,q:'Protocol nào được sử dụng cho Internet:',opts:['Netbeui','TCP/IP','IPX/SPX','DLC'],ans:'B'},
+{ch:'ch2',n:178,q:'Những trang thiết bị nào có thể sử dụng để ngăn cách các collision domains?',opts:['Hubs, Repeaters và Routers','Repeaters và Routers','Hubs, Repeaters và Switches','Bridges, Switches và Routers'],ans:'D'},
+{ch:'ch2',n:179,q:'Chuỗi số "00-08-ac-41-5d-9f" có thể là?',opts:['Địa chỉ IP','Địa chỉ port','Địa chỉ MAC','Tất cả đều sai'],ans:'C'},
+{ch:'ch2',n:180,q:'Chọn phát biểu ĐÚNG nhất?',opts:['Chế độ Half-Duplex là gửi nhận đồng thời hai chiều trên một kênh vật lý.','Chế độ Full-Duplex là gửi nhận đồng thời hai chiều trên một kênh vật lý.','Chế độ Simplex là gửi nhận đồng thời hai chiều trên một kênh vật lý.','Mọi loại cáp mạng đều cho phép chế độ Full-Duplex.'],ans:'B'},
+{ch:'ch2',n:181,q:'Các trạm hoạt động trong một mạng vừa như máy phục vụ (server), vừa như máy khách (client) có thể tìm thấy trong mạng nào?',opts:['Client/Server','Ethernet','Peer to Peer','LAN'],ans:'C'},
+{ch:'ch2',n:182,q:'Chuẩn 100BaseTX là mạng cục bộ có khả năng truyền dữ liệu?',opts:['100kb/s','100byte/s','100bit/s','100Mb/s'],ans:'D'},
+{ch:'ch2',n:183,q:'Quá trình dữ liệu di chuyển từ hệ thống máy tính này sang hệ thống máy tính khác phải trải qua giai đoạn nào?',opts:['Phân tích dữ liệu','Nén dữ liệu','Đóng gói','Lọc dữ liệu'],ans:'C'},
+{ch:'ch2',n:184,q:'Cáp nối có khoảng cách xa, sử dụng Repeater để',opts:['Khuếch đại tín hiệu','Giảm độ trễ','Triệt tiếng vọng','Chống suy hao'],ans:'A'},
+{ch:'ch2',n:185,q:'Các mạng máy tính được thiết kế và cài đặt theo quan điểm',opts:['Có cấu trúc đa tầng','Nhiều tầng','Theo lớp','Tập hợp'],ans:'A'},
+{ch:'ch2',n:186,q:'Chức năng của tầng vận chuyển là',opts:['Vận chuyển thông tin giữa các máy chủ','Kiểm soát lỗi và luồng dữ liệu','Đóng gói và vận chuyển thông tin','Phân mảnh và đóng gói dữ liệu'],ans:'A'},
+{ch:'ch2',n:187,q:'Chức năng của tầng mạng là',opts:['Thực hiện chọn đường','Thực hiện chuyển mạch','Kiểm soát lỗi và luồng dữ liệu','Đóng gói dữ liệu'],ans:'A'},
+{ch:'ch2',n:188,q:'Chức năng của tầng liên kết dữ liệu là',opts:['Tạo khung thông tin (Frame)','Đóng gói dữ liệu','Chọn đường','Vận chuyển thông tin giữa các máy chủ'],ans:'A'},
+{ch:'ch2',n:189,q:'Chức năng của tầng vật lý là',opts:['Đảm bảo các yêu cầu truyền/nhận các chuỗi bít qua các phương tiện vật lý','Kiểm soát lỗi và luồng dữ liệu','Tạo khung thông tin','Phân mảnh và đóng gói dữ liệu'],ans:'A'},
+{ch:'ch2',n:190,q:'Kiểm soát lỗi và kiểm soát luồng dữ liệu được thực hiện bởi',opts:['Tầng liên kết dữ liệu','Tầng mạng','Tầng vật lý','Tầng vận chuyển'],ans:'A'},
+{ch:'ch2',n:191,q:'Giao thức UDP được sử dụng cho những ứng dụng',opts:['Không đòi hỏi độ tin cậy cao','Đòi hỏi độ tin cậy cao','Yêu cầu độ trễ nhỏ','Có yêu cầu liên kết'],ans:'C'},
+{ch:'ch2',n:192,q:'Giao thức TCP là giao thức',opts:['Hướng liên kết','Không liên kết','Đảm bảo độ tin cậy cao','Trao đổi dữ liệu giữa các thành phần của mạng'],ans:'A'},
+{ch:'ch2',n:193,q:'Giao thức UDP được sử dụng cho những ứng dụng (lần 2)',opts:['Đòi hỏi độ tin cậy cao','Yêu cầu kiểm soát luồng và kiểm soát lỗi','Không yêu cầu độ tin cậy cao','Không yêu cầu liên kết'],ans:'D'},
+{ch:'ch2',n:194,q:'Giao thức IP là giao thức',opts:['Không liên kết','Hướng liên kết','Đòi hỏi độ tin cậy cao trong quá trình trao đổi thông tin','Yêu cầu kiểm soát luồng và kiểm soát lỗi'],ans:'A'},
+{ch:'ch2',n:195,q:'Mạng Internet là',opts:['Mạng của các máy tính toàn cầu kết nối lại với nhau theo giao thức TCP/IP','Mạng diện rộng','Mạng máy tính toàn cầu','Mạng của các mạng con kết nối lại với nhau'],ans:'A'},
+{ch:'ch2',n:196,q:'Kết nối liên mạng các mạng LAN, WAN, MAN độc lập với nhau bằng các thiết bị có chức năng',opts:['Kiểm soát lỗi, kiểm soát luồng','Định tuyến (Routing)','Điều khiển liên kết','Điều khiển lưu lượng và đồng bộ hoá'],ans:'B'},
+{ch:'ch2',n:197,q:'Tầng nào dưới đây thiết lập, duy trì, huỷ bỏ các giao dịch giữa các thực thể đầu cuối:',opts:['Tầng mạng','Tầng liên kết dữ liệu','Tầng phiên','Tầng vật lý'],ans:'C'},
+{ch:'ch2',n:198,q:'Địa chỉ IP 203.162.0.11 thuộc địa chỉ lớp nào',opts:['Lớp A','Lớp B','Lớp C','Lớp D'],ans:'C'},
+{ch:'ch2',n:199,q:'Chức năng tầng....... là đảm bảo các yêu cầu truyền, nhận các chuỗi bít qua các phương tiện vật lý.',opts:['Vật lý','Mạng','Liên kết dữ liệu','Vận chuyển'],ans:'A'},
+{ch:'ch2',n:200,q:'TCP/IP (Transmission Control Protocol/Internet Protocol) là chồng ...... cùng hoạt động nhằm cung cấp các phương tiện truyền thông liên mạng:',opts:['Giao thức','Dịch vụ','ứng dụng','Truyền thông'],ans:'A'},
+{ch:'ch2',n:201,q:'IP là từ viết tắt của chữ..',opts:['Internet protocol','Interior gateway protocol','Internet gateway protocol','Đáp án khác'],ans:'A'},
+{ch:'ch2',n:202,q:'Địa chỉ Ipv4 là một con số có kích thước:',opts:['32 bit','30 bit','16 bit','18 bit'],ans:'A'},
+{ch:'ch2',n:203,q:'Network id là giá trị để xác định',opts:['Đường mạng','Host trong đường mạng','Địa chỉ mạng','Đáp án khác'],ans:'C'},
+{ch:'ch2',n:204,q:'Host id là giá trị để xác định',opts:['Host trong đường mạng','Số đường mạng','Địa chỉ mạng','Host trong đường mạng và Số đường mạng đều đúng'],ans:'A'},
+{ch:'ch2',n:205,q:'Mặt nạ mạng mặc định của lớp A là gì?',opts:['255.0.0.0','255.255.0.0','255.255.255.0','255.0.255.0'],ans:'A'},
+{ch:'ch2',n:206,q:'Lớp A có bao nhiêu địa chỉ mạng',opts:['126','127','128','129'],ans:'A'},
+{ch:'ch2',n:207,q:'Bit đầu tiên của Byte đầu tiên của địa chỉ lớp B luôn bắt đầu bằng',opts:['10','00','110','100'],ans:'A'},
+{ch:'ch2',n:208,q:'Số Host hợp lệ trên mỗi đường mạng lớp C là',opts:['254','255','256','128'],ans:'A'},
+{ch:'ch2',n:209,q:'Số Byte phần Network id lớp C là',opts:['3','2','1','4'],ans:'A'},
+{ch:'ch2',n:210,q:'Số Byte phần Host id lớp B là',opts:['2','1','3','4'],ans:'A'},
+{ch:'ch2',n:211,q:'Số đường mạng lớp A là',opts:['126','127','16384','2097152'],ans:'A'},
+{ch:'ch2',n:212,q:'TCP/IP là từ viết tắt của',opts:['Transmission Control Protocol / Internet Protocol','Tranfer Control Protocol / Internet Protocol','Transmission Control Protocol / Interpol Protocol','tất cả đều đúng'],ans:'A'},
+{ch:'ch2',n:213,q:'Địa chỉ nào là địa chỉ Broadcast của lớp C',opts:['xxx.xxx.xxx.255','xxx.xxx.255.255','xxx.255.255.255','tất cả đều đúng'],ans:'A'},
+{ch:'ch2',n:214,q:'Trong mạng máy tính dùng giao thức TCP/IP và đều dùng Subnet Mask là 255.255.255.0 thì cặp máy tính nào sau đây liên thông',opts:['192.168.100.15 và 192.186.100.16','172.25.11.1 và 172.26.11.2','192.168.16.1 và 192.168.15.254','192.168.1.3 và 192.168.100.1'],ans:'A'},
+{ch:'ch2',n:215,q:'Địa chỉ 139.219.255.255 là địa chỉ gì',opts:['Broadcast lớp B','Broadcast lớp A','Broadcast lớp C','Host lớp A'],ans:'A'},
+{ch:'ch2',n:216,q:'Các bit để định danh lớp địa chỉ của lớp C là',opts:['110','010','1010','1111'],ans:'A'},
+{ch:'ch2',n:217,q:'Số host tối đa có thể tạo trên mỗi đường mạng thuộc lớp B là bao nhiêu',opts:['65534','16777214','254','1024'],ans:'A'},
+{ch:'ch2',n:218,q:'Đối với mạng 203.162.41.0 các địa chỉ host hợp lệ là từ',opts:['203.162.41.1 đến 203.162.41.254','203.162.41.1 đến 203.163.41.254','203.162.41.0 đến 203.162.41.255','203.162.41.0 đến 203.162.41.254'],ans:'A'},
+{ch:'ch2',n:219,q:'Mặt nạ mặc định của lớp B khi không chia mạng con thì mặt nạ mạng có giá trị nào',opts:['255.255.0.0','255.255.255.0','255.0.0.0','255.255.255.255'],ans:'A'},
+{ch:'ch2',n:220,q:'Người ta chia địa chỉ IP thành mấy lớp',opts:['5','4','6','7'],ans:'A'},
+{ch:'ch2',n:221,q:'Địa chỉ IP nào dưới đây là hợp lệ',opts:['192.168.10.132','192.255.255.255','192.0.0.0','Tất cả đều sai'],ans:'A'},
+{ch:'ch2',n:222,q:'Địa chỉ nào dưới đây là địa chỉ mạng',opts:['1.0.0.0','1.255.255.255','1.255.255.254','1.0.0.1'],ans:'A'},
+{ch:'ch2',n:223,q:'Địa chỉ Broadcast là',opts:['Là địa chỉ IP được dùng để đại diện cho tất cả các Host trong mạng','Là địa chỉ IP có thể dùng để đặt cho các Interface của các Host','Là địa chỉ dùng để đặt cho các mạng','Tất cả đều đúng'],ans:'A'},
+{ch:'ch2',n:224,q:'Hub hoạt động ở tầng nào của mô hình OSI',opts:['Vật lý','Liên kết','Mạng','Vận chuyển'],ans:'A'},
+{ch:'ch2',n:225,q:'Switch hoạt động ở tầng nào của mô hình OSI',opts:['Liên kết','Mạng','Thể hiện','Vận chuyển'],ans:'A'},
+{ch:'ch2',n:226,q:'Một mạng con lớp A mượn 7 bit để chia subnet thì SM sẽ là',opts:['255.255.254.192','255.254.0.0','255.248.0.0','255.255.255.254'],ans:'B'},
+{ch:'ch2',n:227,q:'Một mạng con lớp A mượn 1 bit để chia subnet thì SM sẽ là',opts:['255.255.128.0','255.128.0.0','255.255.255.240','255.255.127.0'],ans:'B'},
+{ch:'ch2',n:228,q:'Địa chỉ nào sau đây thuộc lớp A:',opts:['172.29.14.10','10.1.1.1','140.8.8.8','203.5.6.7'],ans:'B'},
+{ch:'ch2',n:229,q:'Thứ tự các tầng (layer) của mô hình OSI theo thứ tự từ trên xuống là:',opts:['Application, Presentation, Session, Transport, Data Link, Network, Physical','Application, Presentation, Session, Network, Transport, Data Link, Physical','Application, Presentation, Session, Transport, Network, Data Link, Physical','Application, Presentation, Transport, Session, Data Link, Network, Physical'],ans:'A'},
+// CH3: câu 330-355 (26 câu)
+{ch:'ch3',n:330,q:'Thiết bị lớp 1 nào sau đây được dùng để mở rộng mạng LAN',opts:['Router','Switch','Bridge','Repeater'],ans:'D'},
+{ch:'ch3',n:331,q:'Mạng LAN hình sao (STAR) khi có sự cố',opts:['Sẽ ngừng hoạt động toàn bộ hệ thống','Không ảnh hưởng đến hoạt động toàn bộ hệ thống','Chỉ ảnh hưởng đến một phần của hệ thống','Chỉ ảnh hưởng đến trạm có sự cố'],ans:'D'},
+{ch:'ch3',n:332,q:'WAN có nghĩa là',opts:['Mạng đô thị','Mạng Internet','Wide Area Network','Mạng diện rộng'],ans:'C'},
+{ch:'ch3',n:333,q:'Kết nối liên mạng các mạng LAN, MAN, WAN độc lập với nhau bằng các thiết bị có chức năng:',opts:['Kiểm soát lỗi, kiểm soát luồng','Điều khiển liên kết','Điều khiển lưu lượng và đồng bộ hóa','Định tuyến (routing)'],ans:'D'},
+{ch:'ch3',n:334,q:'Nhược điểm của hình trạng Bus',opts:['Khó cài đặt và cấu hình hơn hình trạng Ring','Đòi hỏi nhiều cáp hơn các hình trạng khác','Khó mở rộng hơn các hình trạng khác','Khó chẩn đoán và cô lập sự cố'],ans:'D'},
+{ch:'ch3',n:335,q:'Với kỹ thuật mạng Ethernet 10base-T, dùng cáp UTP. Khoảng cách tối thiểu giữa client và hub là bao nhiêu?',opts:['100 m','2.5 m','500 m','0.5 m'],ans:'D'},
+{ch:'ch3',n:336,q:'Với kỹ thuật mạng Ethernet 10base-T, dùng cáp UTP. Khoảng cách tối thiểu giữa 2 máy tính là bao nhiêu?',opts:['100 m','0.5 m','500 m','2.5 m'],ans:'B'},
+{ch:'ch3',n:337,q:'Một số máy tính phân bố trên một vùng địa lý rộng và được kết nối với nhau bằng các cáp và các thiết bị không dây là một…..',opts:['LAN','MAN','Virtual Network','WAN'],ans:'D'},
+{ch:'ch3',n:338,q:'LAN là viết tắt của',opts:['Local Address Network','Locate Area Network','Mạng cục bộ','Local Area Network'],ans:'D'},
+{ch:'ch3',n:339,q:'Phát biểu nào trong các phát biểu sau là đúng',opts:['Mạng LAN giống mạng Internet là không có chủ sở hữu và người quản trị','Mạng WAN dùng cáp UTP để truyền dữ liệu','mô hình OSI do ISO đưa ra chỉ có thể áp dụng cho mạng LAN','Không có phát biểu nào đúng'],ans:'D'},
+{ch:'ch3',n:340,q:'Tốc độ tối đa của chuẩn 10BaseT là',opts:['1Mbps','100Mbps','1 Gbps','10Mbps'],ans:'D'},
+{ch:'ch3',n:341,q:'Tốc độ tối đa của chuẩn 100BaseT là',opts:['1Mbps','10Mbps','1 Gbps','100Mbps'],ans:'D'},
+{ch:'ch3',n:342,q:'Chuẩn nào sau đây dùng cáp đồng trục mảnh',opts:['10BaseT','100BaseT','10Base5','10Base2'],ans:'D'},
+{ch:'ch3',n:343,q:'Đầu nối RJ45 dùng cho cáp',opts:['Đồng trục mảnh','Đồng trục dày','Cáp quang','UTP'],ans:'D'},
+{ch:'ch3',n:344,q:'Số phân đoạn mạng tối đa trong chuẩn 10Base2 là',opts:['3','4','Tùy ý','5'],ans:'D'},
+{ch:'ch3',n:345,q:'Số repeater sử dụng tối đa trong chuẩn 10Base5 là',opts:['3','5','Tùy ý','4'],ans:'D'},
+{ch:'ch3',n:346,q:'Chiều dài tối đa của một phân đoạn mạng trong chuẩn 10Base5 là',opts:['100m','185m','2500m','500m'],ans:'D'},
+{ch:'ch3',n:347,q:'Đầu nối BNC dùng cho chuẩn mạng nào sau đây',opts:['10BaseT','100BaseTX','1000BaseT','10Base2'],ans:'D'},
+{ch:'ch3',n:348,q:'Cấu hình mạng cục bộ nào mà tất cả các trạm phân chia chung một đường truyền chính?',opts:['Bus','Star','Ring','Hybrid'],ans:'A'},
+{ch:'ch3',n:349,q:'Kiến trúc nào sau đây sử dụng phương pháp chuyển thẻ bài (token-passing)?',opts:['Ethernet','CSMA/CD','Token Ring','FDDI'],ans:'A'},
+{ch:'ch3',n:350,q:'Chuẩn Ethernet sử dụng cáp xoắn đôi?',opts:['10BaseT','100BaseFX','10BaseFX','100BaseT'],ans:'A'},
+{ch:'ch3',n:351,q:'Ethernet là 1 ví dụ của phần nào sau đây?',opts:['Kiến trúc mạng.','Trình ứng dụng mạng','Topology mạng','Công nghệ mạng'],ans:'D'},
+{ch:'ch3',n:352,q:'Mạng hình RING sử dụng các',opts:['Terminator','Repeater','T-Connector','Router'],ans:'B'},
+{ch:'ch3',n:353,q:'Trong mạng hình BUS, tất cả các trạm truy nhập ngẫu nhiên vào',opts:['Đường truyền chung','Máy chủ mạng','Bộ nhớ đệm','Các thiết bị kết nối mạng'],ans:'A'},
+{ch:'ch3',n:354,q:'Trong kỹ thuật Token Ring, một thẻ bài lưu chuyển trên vòng vật lý để cấp phát',opts:['Quyền truy nhập đường truyền cho các trạm','Các gói tin đến đích','Quyền điều khiển sử dụng tài nguyên mạng','Quyền điều khiển kiểm soát lỗi'],ans:'A'},
+{ch:'ch3',n:355,q:'Terminator trong kiến trúc mạng Bus dùng để làm gì?',opts:['Tăng tốc độ truyền dữ liệu trong mạng','Dùng để khắc phục sự cố xung đột mạng','Dùng để ngăn chặn dữ liệu','Dùng để hấp thu tín hiệu không cho dội lại'],ans:'D'},
+// CH4: 40 câu
+{ch:'ch4',n:1,q:'Công nghệ LAN nào sử dụng CSMA/CD?',opts:['Ethernet','Token Ring','FDDI','Tất cả đều đúng'],ans:'A'},
+{ch:'ch4',n:2,q:'CSMA/CD là kiểu truy cập nào trong các kiểu sau đây?',opts:['Phân chia kênh truyền (channel partitioning)','Truy cập ngẫu nhiên (random access)','Lần lượt (taking turn)','Tất cả đều sai'],ans:'B'},
+{ch:'ch4',n:3,q:'CSMA/CD là phương pháp truy nhập ngẫu nhiên sử dụng cho mạng có cấu trúc dạng?',opts:['Vòng (RING)','Sao (STAR)','BUS','Lai ghép BUS-STAR'],ans:'C'},
+{ch:'ch4',n:4,q:'Khẳng định nào sau đây là đúng khi nói về cơ chế điều khiển lỗi:',opts:['CRC Truyền đồng bộ','Tranh chấp','LLC','ARQ'],ans:'A'},
+{ch:'ch4',n:5,q:'Khẳng định nào sau đây là đúng khi nói về kỹ thuật sử dụng băng thông hiệu quả:',opts:['Điều khiển luồng cửa sổ động','Điều khiển luồng tốc độ đảm bảo','Điều khiển luồng tốc độ động','Điều khiển luồng cửa sổ tĩnh'],ans:'A'},
+{ch:'ch4',n:6,q:'Khẳng định nào sau đây là đúng khi nói về tính năng điều khiển luồng:',opts:['Hướng liên kết, có báo nhận','Không liên kết, có báo nhận.','Không liên kết, không báo nhận','Hướng liên kết, không báo nhận'],ans:'A'},
+{ch:'ch4',n:7,q:'Trong quá trình trao đổi thông tin, tại bên phát, các gói dữ liệu được thêm vào một số thông tin điều khiển. Quá trình này gọi là quá trình .........',opts:['Đóng gói (Encapsulation)','Chia gói','Gỡ bỏ.','Hợp nhất'],ans:'A'},
+{ch:'ch4',n:8,q:'Phương pháp truy nhập nào dưới đây lắng nghe lưu thông mạng trên đường truyền trước khi truyền dữ liệu?',opts:['CSMA/CD','CSMA/CA','Token RING','Token BUS'],ans:'A'},
+{ch:'ch4',n:9,q:'CSMA/CD là kiểu truy cập nào trong các kiểu sau đây? (lần 2)',opts:['Phân chia kênh truyền (channel partitioning)','Truy cập ngẫu nhiên (random access)','Lần lượt (taking turn)','Tất cả đều sai'],ans:'B'},
+{ch:'ch4',n:10,q:'CD (Collision Detect) trong mô hình CSMA/CD có nghĩa là gì:',opts:['Nghe ngóng đường truyền – luôn kiểm tra tình trạng kênh mang (tín hiệu) có bận không','Phát hiện tranh chấp đường truyền','Đa truy nhập – nhiều thiết bị người dùng có thể gửi nhận tín hiệu trên đường truyền','Gửi nhận đồng thời hai chiều trên 1 kênh vật lý'],ans:'B'},
+{ch:'ch4',n:11,q:'CS (Carrier Sense) trong mô hình CSMA/CD có nghĩa là gì:',opts:['Nghe ngóng đường truyền – luôn kiểm tra tình trạng kênh mang (tín hiệu) có bận không','Phát hiện tranh chấp đường truyền','Đa truy nhập – nhiều thiết bị người dùng có thể gửi nhận tín hiệu trên đường truyền','Gửi nhận đồng thời hai chiều trên 1 kênh vật lý'],ans:'A'},
+{ch:'ch4',n:12,q:'Đánh dấu câu đúng về tầng con MAC và LLC',opts:['Tầng con MAC được quy định bởi chuẩn IEEE 802.2','Tầng con LLC được quy định bởi chuẩn IEEE 802.3','LLC cung cấp giao diện và chuẩn bị dữ liệu cho tầng mạng','LLC nằm ngay trên tầng vật lý'],ans:'C'},
+{ch:'ch4',n:13,q:'Lớp MAC (Media Access Control) của CSMA/CD xử lý tranh chấp (collision) bằng cách nào?',opts:['Gửi lại khung tin','Thêm các bit vào khung tin','Hoãn gửi theo thuật toán Back – off','Kiểm tra lỗi CRC'],ans:'C'},
+{ch:'ch4',n:14,q:'Công nghệ Ethernet sử dụng phương pháp truy cập môi trường truyền nào sau đây?',opts:['CSMA','ALOHA','CSMA/CD','TDMA'],ans:'C'},
+{ch:'ch4',n:15,q:'Phương pháp truy nhập nào dưới đây lắng nghe lưu thông mạng trên cáp trước khi gửi dữ liệu?',opts:['Đa truy nhập cảm tín hiệu mang có dò xung đột (CSMA/CD)','Đa truy nhập cảm tín hiệu mang có tránh xung đột (CSMA/CA)','Chuyển thẻ bài','Hệ kiểm tra vòng'],ans:'A'},
+{ch:'ch4',n:16,q:'Muốn hệ thống mạng hoạt động hiệu quả người ta thường',opts:['Tăng số lượng Collision Domain, giảm kích thước các Collision Domain','Tăng số lượng Collision Domain, tăng kích thước các Collision Domain','Giảm số lượng Collision Domain, giảm kích thước các Collision Domain','Giảm số lượng Collision Domain, tăng kích thước các Collision Domain'],ans:'A'},
+{ch:'ch4',n:17,q:'MA (Multiple Access) trong mô hình CSMA/CD có nghĩa là gì?',opts:['Nghe ngóng đường truyền – luôn kiểm tra tình trạng kênh mang tín hiệu có bận không','Phát hiện tranh chấp đường truyền','Đa truy nhập – nhiều thiết bị / người dùng có thể gửi/ nhận tín hiệu trên đường truyền','Gửi nhận đồng thời hai chiều trên một kênh vật lý'],ans:'C'},
+{ch:'ch4',n:18,q:'CS (Carrier Sense) trong mô hình CSMA/CD có nghĩa là gì (lần 2):',opts:['Nghe ngóng đường truyền – luôn kiểm tra tình trạng kênh mang tín hiệu có bận không','Phát hiện tranh chấp đường truyền','Đa truy nhập – nhiều thiết bị / người dùng có thể gửi/ nhận tín hiệu trên đường truyền','Gửi nhận đồng thời hai chiều trên một kênh vật lý'],ans:'A'},
+{ch:'ch4',n:19,q:'Phát biểu nào sau đây là đúng về LLC và MAC',opts:['Tầng con MAC được quy định bởi chuẩn IEEE 802.2','Tầng con LLC được quy định bởi chuẩn IEEE 802.3','LLC cung cấp giao diện và chuẩn bị dữ liệu cho tầng mạng','LLC nằm ngay trên tầng mạng'],ans:'C'},
+{ch:'ch4',n:20,q:'Lớp MAC của CSMA/CD xử lý tranh chấp bằng cách nào?',opts:['Gửi lại khung tin','Thêm các bit vào khung tin','Hoãn gửi theo thuật toán Back – off','Kiểm tra lỗi CRC'],ans:'C'},
+{ch:'ch4',n:21,q:'Tần số hoạt động của chuẩn WLAN 802.11g là?',opts:['5 Ghz','2.3 Ghz','2.4 Ghz','2.5 Ghz'],ans:'C'},
+{ch:'ch4',n:22,q:'Đơn vị cơ bản đo tốc độ truyền dữ liệu là?',opts:['Bit','Byte','Bps (bit per second)','Hz'],ans:'C'},
+{ch:'ch4',n:23,q:'Mô hình 802 chia tầng Data Link của mô hình OSI thành 2 tầng con:',opts:['LLC và MAC','TCP và UDP','TCP và IP','ARP và RARP'],ans:'A'},
+{ch:'ch4',n:24,q:'Liên mạng có thể được liên kết bởi LAN to LAN, LAN to WAN và:',opts:['Mạng chuyển mạch kênh','Mạng chuyển gói','Mạng ISDN','WAN to WAN.'],ans:'D'},
+{ch:'ch4',n:25,q:'IEEE 802.5 qui định kích thước tối đa Frame là:',opts:['1500 bit','4096 bit','128 bit','64 bit'],ans:'B'},
+{ch:'ch4',n:26,q:'Khẳng định nào sau đây là đúng khi nói về phương pháp truy nhập đường truyền có cơ chế xác nhận ACK:',opts:['CSMA/CD','TOKEN BUS','TOKEN RING','CSMA/CA'],ans:'D'},
+{ch:'ch4',n:27,q:'Khẳng định nào sau đây là đúng khi nói về hiệu quả của phương pháp truy nhập đường truyền trong trường hợp tải nhẹ:',opts:['CSMA/CD','TOKEN BUS','TOKEN RING','Tất cả đều đúng'],ans:'A'},
+{ch:'ch4',n:28,q:'Chuẩn IEEE 802 định nghĩa tiêu chuẩn cho những tầng nào trong mô hình OSI?',opts:['Tầng Application và Presentation','Tầng Physical và tầng Datalink','Tầng Network và tầng Datalink','Tầng Transport và tầng Network'],ans:'B'},
+{ch:'ch4',n:29,q:'Tầng con điều khiển truy nhập MAC là con của tầng nào trong OSI?',opts:['Application','Physical','Datalink','Network'],ans:'C'},
+{ch:'ch4',n:30,q:'Phương pháp truy nhập nào dưới đây lắng nghe lưu thông mạng trên đường truyền trước khi truyền dữ liệu? (lần 2)',opts:['CSMA/CD','CSMA/CA','Token RING','Token BUS'],ans:'A'},
+{ch:'ch4',n:31,q:'Chuẩn nào dưới đây đặc tả về chuẩn kiến trúc mạng cục bộ cho Ethernet, bao gồm các chuẩn tầng vật lý và tầng con MAC:',opts:['IEEE802.2.','IEEE802.3.','Token Bus','Token Ring'],ans:'B'},
+{ch:'ch4',n:32,q:'Mạng không dây bao gồm các mô hình nào dưới đây:',opts:['Mạng FDDI','Mạng 10 Base – T','Mạng IEEE 802.11','Mạng ISDN'],ans:'C'},
+{ch:'ch4',n:33,q:'Kỹ thuật nào để quản lý dòng dữ liệu (Flow Control)',opts:['Kỹ thuật gửi theo ống','Go – Back N','Stop and Wait','Selective Repeat'],ans:'C'},
+{ch:'ch4',n:34,q:'CD (Collision Detect) trong mô hình CSMA/CD có nghĩa là gì (lần 2):',opts:['Nghe ngóng đường truyền – luôn kiểm tra tình trạng kênh mang tín hiệu có bận không','Phát hiện tranh chấp đường truyền','Đa truy nhập – nhiều thiết bị / người dùng có thể gửi/ nhận tín hiệu trên đường truyền','Gửi nhận đồng thời hai chiều trên một kênh vật lý'],ans:'B'},
+{ch:'ch4',n:35,q:'Trong mạng Token Ring, ……. dùng để cấp quyền truy nhập đường truyền và nó được lưu chuyển theo ……',opts:['Thẻ bài – vòng vật lý','Vòng logic – thẻ bài','Vòng vật lý – thẻ bài','Thẻ bài – vòng logic'],ans:'A'},
+{ch:'ch4',n:36,q:'Khẳng định nào sau đây là đúng khi nói về ưu điểm lớn nhất của các phương pháp dùng thẻ bài?',opts:['Tất cả đều đúng','Khả năng phát hiện lỗi và kiểm soát luồng','Cho phép truyền khối lượng dữ liệu khác nhau','Lập chế độ ưu tiên cấp phát cho các trạm'],ans:'D'},
+{ch:'ch4',n:37,q:'Trong kỹ thuật Token Ring, một thẻ bài lưu chuyển trên vòng vật lý để cấp phát',opts:['Quyền truy nhập đường truyền cho các trạm.','Các gói tin đến đích','Quyền điều khiển sử dụng tài nguyên mạng.','Quyền điều khiển kiểm soát lỗi'],ans:'A'},
+{ch:'ch4',n:38,q:'Thẻ bài (Token) là một đơn vị dữ liệu đặc biệt, có kích thước và nội dung gồm các thông tin....',opts:['Điều khiển được quy định riêng cho mỗi phương pháp','Về kiểm soát lỗi và luồng dữ liệu','Dữ liệu của người sử dụng.','Bảng chọn đường'],ans:'A'},
+{ch:'ch4',n:39,q:'Chuẩn quy định cho lớp MAC dành cho một mạng có Topology dạng Bus và phương thức truy nhập CSMA/CD:',opts:['IEEE 802.3','IEEE 802.2','IEEE 802.5','IEEE 802.11'],ans:'A'},
+{ch:'ch4',n:40,q:'Chuẩn nào dưới đây đặc tả về chuẩn kiến trúc mạng cục bộ cho Ethernet, bao gồm các chuẩn tầng vật lý và tầng con MAC (lần 2).',opts:['IEEE802.3.','IEEE802.2.','Token Bus','Token Ring'],ans:'A'},
+// CH5: 2 câu
+{ch:'ch5',n:1,q:'Bảo vệ các tài nguyên thông tin trên mạng là cần thiết và cấp bách, vì',opts:['Các máy tính được nối thành mạng','Nhiều người sử dụng và phân tán về mặt vật lý','Bảo vệ các máy chủ','Chống nghe trộm thông tin'],ans:'B'},
+{ch:'ch5',n:2,q:'Firewall (bức tường lửa) là một hệ thống kiểm soát, ngăn chặn',opts:['Đột nhập bất hợp pháp từ bên ngoài vào hệ thống','Sử dụng tài nguyên của mạng','Quyền truy xuất thông tin','Gián điệp'],ans:'A'},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let allQuestions = [];
+let quizQuestions = [];
+let quizIndex = 0;
+let quizAnswers = [];
+let quizMode = '';
+let stats = { seen: new Set(), correct: new Set(), wrong: new Set(), streak: 0, lastDate: '' };
+let flashQuestions = [];
+let flashIndex = 0;
+let flashShuffled = [];
+let reviewFilter = 'all';
+let searchText = '';
+
+// Build question list with unique IDs
+function buildQuestions() {
+  allQuestions = RAW_QUESTIONS.map((q, i) => ({
+    ...q,
+    id: `${q.ch}_${q.n}`,
+    optIdx: ['A','B','C','D']
+  }));
+}
+
+// ============================================================
+// STORAGE
+// ============================================================
+function loadStats() {
+  try {
+    const s = JSON.parse(localStorage.getItem('mmt_stats') || '{}');
+    stats.seen = new Set(s.seen || []);
+    stats.correct = new Set(s.correct || []);
+    stats.wrong = new Set(s.wrong || []);
+    stats.streak = s.streak || 0;
+    stats.lastDate = s.lastDate || '';
+  } catch(e) {}
+  updateStreak();
+}
+function saveStats() {
+  localStorage.setItem('mmt_stats', JSON.stringify({
+    seen: [...stats.seen], correct: [...stats.correct], wrong: [...stats.wrong],
+    streak: stats.streak, lastDate: stats.lastDate
+  }));
+}
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (stats.lastDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (stats.lastDate === yesterday) {
+    stats.streak++;
+  } else if (stats.lastDate !== today) {
+    stats.streak = 1;
+  }
+  stats.lastDate = today;
+  saveStats();
+}
+
+// ============================================================
+// HOME
+// ============================================================
+function buildHome() {
+  // Stats
+  const pct = stats.seen.size > 0 ? Math.round(stats.correct.size / stats.seen.size * 100) : 0;
+  document.getElementById('statTotal').textContent = stats.seen.size;
+  document.getElementById('statCorrect').textContent = pct + '%';
+  document.getElementById('statStreak').textContent = stats.streak;
+
+  // Chapter list
+  const list = document.getElementById('chapterList');
+  list.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const qList = allQuestions.filter(q => q.ch === ch.id);
+    const done = qList.filter(q => stats.seen.has(q.id)).length;
+    const div = document.createElement('div');
+    div.className = 'chapter-btn';
+    div.onclick = () => openChapterModal(ch.id);
+    div.innerHTML = `
+      <div class="chapter-icon" style="background:${ch.color}22; color:${ch.color}">${ch.icon}</div>
+      <div class="chapter-info">
+        <h3>${ch.name}: ${ch.full}</h3>
+        <p>${qList.length} câu hỏi · Đã học: ${done}</p>
+      </div>
+      <div class="chapter-progress">${done}/${qList.length}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function openChapterModal(chId) {
+  const ch = CHAPTERS.find(c => c.id === chId);
+  const qList = allQuestions.filter(q => q.ch === chId);
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-title">${ch.icon} ${ch.name}: ${ch.full}</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">${qList.length} câu hỏi</p>
+    <div class="modal-opts">
+      <div class="modal-opt" onclick="startQuiz('${chId}','sequential');closeModal()">
+        <div><div class="modal-opt-label">📖 Học tuần tự</div><div class="modal-opt-sub">Từ đầu đến cuối</div></div>
+        <span>›</span>
+      </div>
+      <div class="modal-opt" onclick="startQuiz('${chId}','random');closeModal()">
+        <div><div class="modal-opt-label">🎲 Kiểm tra ngẫu nhiên</div><div class="modal-opt-sub">Câu hỏi xáo trộn</div></div>
+        <span>›</span>
+      </div>
+      <div class="modal-opt" onclick="startQuizWrong('${chId}');closeModal()">
+        <div><div class="modal-opt-label">❌ Ôn câu sai</div><div class="modal-opt-sub">Câu chưa thuộc</div></div>
+        <span>›</span>
+      </div>
+      <div class="modal-opt" onclick="startFlash('${chId}');closeModal()">
+        <div><div class="modal-opt-label">🃏 Flash Card</div><div class="modal-opt-sub">Xem lướt nhanh</div></div>
+        <span>›</span>
+      </div>
+    </div>
+  `;
+  openModal();
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startQuiz(chId, mode, count) {
+  let pool = chId === 'all' ? [...allQuestions] : allQuestions.filter(q => q.ch === chId);
+  if (mode === 'random' || mode === 'exam') pool = shuffle(pool);
+  if (count) pool = pool.slice(0, count);
+  quizQuestions = pool;
+  quizIndex = 0;
+  quizAnswers = [];
+  quizMode = mode;
+  showScreen('quiz');
+  hideNav();
+  renderQuestion();
+}
+
+function startQuizWrong(chId) {
+  let pool = chId === 'all'
+    ? allQuestions.filter(q => stats.wrong.has(q.id))
+    : allQuestions.filter(q => q.ch === chId && stats.wrong.has(q.id));
+  if (pool.length === 0) { toast('🎉 Không có câu sai nào!'); return; }
+  pool = shuffle(pool);
+  quizQuestions = pool;
+  quizIndex = 0;
+  quizAnswers = [];
+  quizMode = 'wrong';
+  showScreen('quiz');
+  hideNav();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[quizIndex];
+  const total = quizQuestions.length;
+  const ch = CHAPTERS.find(c => c.id === q.ch);
+  document.getElementById('quizTitle').textContent = `${ch?.name || ''}: ${ch?.full || ''}`;
+  document.getElementById('quizSub').textContent = `Câu ${quizIndex+1} / ${total}`;
+  document.getElementById('quizProgress').style.width = `${(quizIndex/total)*100}%`;
+  document.getElementById('questionNum').textContent = `Câu ${q.n}`;
+  document.getElementById('questionText').textContent = q.q;
+
+  const optList = document.getElementById('optionList');
+  optList.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.dataset.idx = i;
+    el.innerHTML = `<div class="option-label">${labels[i]}</div><div class="option-text">${opt}</div>`;
+    el.onclick = () => selectOption(el, i, q);
+    optList.appendChild(el);
+  });
+
+  document.getElementById('feedbackBox').style.display = 'none';
+  const btn = document.getElementById('nextBtn');
+  btn.disabled = true;
+  btn.textContent = 'Chọn đáp án...';
+  document.getElementById('questionBody').scrollTop = 0;
+}
+
+function selectOption(el, idx, q) {
+  if (document.getElementById('nextBtn').disabled === false && document.getElementById('nextBtn').textContent !== 'Chọn đáp án...') return;
+  const labels = ['A','B','C','D'];
+  const chosen = labels[idx];
+  const correct = q.ans;
+  const isCorrect = chosen === correct;
+
+  // Update stats
+  stats.seen.add(q.id);
+  if (isCorrect) {
+    stats.correct.add(q.id);
+    stats.wrong.delete(q.id);
+  } else {
+    stats.wrong.add(q.id);
+  }
+  saveStats();
+
+  quizAnswers.push({ qid: q.id, chosen, correct, isCorrect, q });
+
+  // Style options
+  document.querySelectorAll('.option').forEach(o => {
+    const i = parseInt(o.dataset.idx);
+    if (labels[i] === correct) o.classList.add('correct');
+    else if (i === idx) o.classList.add('wrong');
+    o.onclick = null;
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'block';
+  fb.className = `feedback-box ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = isCorrect
+    ? `<p>✅ Chính xác! Đáp án: <strong>${correct}</strong></p>`
+    : `<p>❌ Sai! Đáp án đúng: <strong>${correct}. ${q.opts[['A','B','C','D'].indexOf(correct)]}</strong></p>`;
+
+  const btn = document.getElementById('nextBtn');
+  btn.disabled = false;
+  btn.textContent = quizIndex < quizQuestions.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả';
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex < quizQuestions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  showScreen('result');
+  hideNav();
+  const total = quizAnswers.length;
+  const correct = quizAnswers.filter(a => a.isCorrect).length;
+  const pct = Math.round(correct / total * 100);
+  const wrong = quizAnswers.filter(a => !a.isCorrect);
+
+  let grade = '😔', color = 'var(--danger)';
+  if (pct >= 90) { grade = '🏆'; color = '#f59e0b'; }
+  else if (pct >= 70) { grade = '😊'; color = 'var(--success)'; }
+  else if (pct >= 50) { grade = '😐'; color = 'var(--warning)'; }
+
+  let wrongHTML = '';
+  if (wrong.length > 0) {
+    wrongHTML = `<div class="wrong-list-title">❌ ${wrong.length} câu sai cần ôn lại</div>`;
+    wrong.forEach(a => {
+      const cidx = ['A','B','C','D'].indexOf(a.correct);
+      wrongHTML += `<div class="wrong-item">
+        <div class="q-num">Câu ${a.q.n}</div>
+        <div class="q-text">${a.q.q}</div>
+        <div class="ans-row">
+          <div class="ans-tag yours">Bạn: ${a.chosen}. ${a.q.opts[['A','B','C','D'].indexOf(a.chosen)]}</div>
+          <div class="ans-tag correct">Đúng: ${a.correct}. ${a.q.opts[cidx]}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  document.getElementById('resultBody').innerHTML = `
+    <div style="--pct:${pct*3.6}deg">
+      <div class="result-circle" style="background:conic-gradient(${color} ${pct*3.6}deg, var(--surface) 0)">
+        <div class="result-pct">${pct}%</div>
+      </div>
+    </div>
+    <div class="result-title">${grade} ${pct >= 70 ? 'Xuất sắc!' : pct >= 50 ? 'Khá tốt!' : 'Cần cố gắng!'}</div>
+    <div class="result-sub">Đúng ${correct}/${total} câu</div>
+    <div class="result-stats">
+      <div class="res-stat"><div class="n" style="color:var(--success)">${correct}</div><div class="l">Đúng ✅</div></div>
+      <div class="res-stat"><div class="n" style="color:var(--danger)">${wrong.length}</div><div class="l">Sai ❌</div></div>
+      <div class="res-stat"><div class="n" style="color:var(--warning)">${pct}%</div><div class="l">Điểm</div></div>
+    </div>
+    ${wrongHTML}
+    <div class="result-btns">
+      <button class="btn-primary" onclick="startQuiz(quizQuestions[0]?.ch||'all','random')">🔄 Làm lại chương này</button>
+      ${wrong.length > 0 ? `<button class="btn-secondary" onclick="retryWrong()">❌ Ôn ${wrong.length} câu sai</button>` : ''}
+      <button class="btn-secondary" onclick="goHome()">🏠 Về trang chủ</button>
+    </div>
+  `;
+}
+
+function retryWrong() {
+  const wrongQs = quizAnswers.filter(a => !a.isCorrect).map(a => a.q);
+  quizQuestions = shuffle(wrongQs);
+  quizIndex = 0;
+  quizAnswers = [];
+  showScreen('quiz');
+  renderQuestion();
+}
+
+// ============================================================
+// REVIEW
+// ============================================================
+function buildReview() {
+  // Filter chips
+  const chipContainer = document.getElementById('reviewChapFilter');
+  chipContainer.innerHTML = '';
+  const all = document.createElement('span');
+  all.style.cssText = 'padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;border:2px solid ' + (reviewFilter==='all'?'var(--primary)':'var(--border)') + ';background:' + (reviewFilter==='all'?'rgba(79,70,229,0.15)':'var(--surface)') + ';color:' + (reviewFilter==='all'?'var(--primary)':'var(--text-muted)');
+  all.textContent = 'Tất cả';
+  all.onclick = () => { reviewFilter='all'; buildReview(); };
+  chipContainer.appendChild(all);
+  CHAPTERS.forEach(ch => {
+    const chip = document.createElement('span');
+    chip.style.cssText = 'padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;border:2px solid ' + (reviewFilter===ch.id?'var(--primary)':'var(--border)') + ';background:' + (reviewFilter===ch.id?'rgba(79,70,229,0.15)':'var(--surface)') + ';color:' + (reviewFilter===ch.id?'var(--primary)':'var(--text-muted)');
+    chip.textContent = ch.name;
+    chip.onclick = () => { reviewFilter=ch.id; buildReview(); };
+    chipContainer.appendChild(chip);
+  });
+
+  renderReview();
+}
+
+function filterReview() {
+  searchText = document.getElementById('searchInput').value.toLowerCase();
+  renderReview();
+}
+
+function renderReview() {
+  let filtered = reviewFilter === 'all' ? allQuestions : allQuestions.filter(q => q.ch === reviewFilter);
+  if (searchText) filtered = filtered.filter(q => q.q.toLowerCase().includes(searchText) || q.opts.some(o => o.toLowerCase().includes(searchText)));
+
+  const container = document.getElementById('reviewList');
+  container.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  filtered.forEach(q => {
+    const ch = CHAPTERS.find(c => c.id === q.ch);
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    let optsHTML = q.opts.map((opt, i) => {
+      const isCorrect = labels[i] === q.ans;
+      return `<div class="r-opt${isCorrect?' is-correct':''}">${labels[i]}. ${opt}</div>`;
+    }).join('');
+    div.innerHTML = `
+      <div class="r-chap">${ch.icon} ${ch.name}</div>
+      <div class="r-num">Câu ${q.n}</div>
+      <div class="r-q">${q.q}</div>
+      <div class="r-opts">${optsHTML}</div>
+    `;
+    container.appendChild(div);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">Không tìm thấy câu hỏi nào</div>';
+  }
+}
+
+// ============================================================
+// FLASH CARD
+// ============================================================
+function buildFlashSelect() {
+  const sel = document.getElementById('flashChapSelect');
+  sel.innerHTML = '<option value="all">Tất cả chương</option>';
+  CHAPTERS.forEach(ch => {
+    const opt = document.createElement('option');
+    opt.value = ch.id;
+    opt.textContent = `${ch.name}: ${ch.full}`;
+    sel.appendChild(opt);
+  });
+}
+
+function loadFlash() {
+  const chId = document.getElementById('flashChapSelect').value;
+  flashQuestions = chId === 'all' ? [...allQuestions] : allQuestions.filter(q => q.ch === chId);
+  flashShuffled = [...flashQuestions];
+  flashIndex = 0;
+  renderFlash();
+}
+
+function startFlash(chId) {
+  showTab('flash');
+  document.getElementById('flashChapSelect').value = chId;
+  loadFlash();
+}
+
+function renderFlash() {
+  if (flashShuffled.length === 0) return;
+  const q = flashShuffled[flashIndex];
+  const ansIdx = ['A','B','C','D'].indexOf(q.ans);
+  document.getElementById('flashQ').textContent = q.q;
+  document.getElementById('flashAnsLetter').textContent = `Đáp án: ${q.ans}`;
+  document.getElementById('flashAnsFull').textContent = q.opts[ansIdx] || '';
+  document.getElementById('flashCount').textContent = `${flashIndex+1} / ${flashShuffled.length}`;
+  document.getElementById('flashCard').classList.remove('flipped');
+}
+
+function flipCard() { document.getElementById('flashCard').classList.toggle('flipped'); }
+function nextFlash() { flashIndex = (flashIndex+1) % flashShuffled.length; renderFlash(); }
+function prevFlash() { flashIndex = (flashIndex-1+flashShuffled.length) % flashShuffled.length; renderFlash(); }
+function shuffleFlash() { flashShuffled = shuffle([...flashShuffled]); flashIndex = 0; renderFlash(); toast('🔀 Đã xáo trộn!'); }
+function resetFlash() { flashShuffled = [...flashQuestions]; flashIndex = 0; renderFlash(); toast('🔄 Đã đặt lại!'); }
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(type) {
+  if (type === 'exam') {
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-title">📝 Thi thử</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Chọn số câu để thi thử</p>
+      <div class="count-selector" id="countSelector">
+        ${[10,20,30,50,100].map(n=>`<div class="count-opt ${n===30?'active':''}" onclick="selectCount(this,${n})">${n} câu</div>`).join('')}
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin:16px 0 8px">Chọn chương:</p>
+      <div class="modal-opts" id="examChapOpts">
+        <div class="modal-opt active" data-ch="all" onclick="selectExamChap(this)"><div class="modal-opt-label">Tất cả chương</div></div>
+        ${CHAPTERS.map(ch=>`<div class="modal-opt" data-ch="${ch.id}" onclick="selectExamChap(this)"><div class="modal-opt-label">${ch.icon} ${ch.name}</div></div>`).join('')}
+      </div>
+      <button class="modal-btn" onclick="startExam()">Bắt đầu thi !</button>
+    `;
+  } else if (type === 'review-wrong') {
+    const wrongCount = stats.wrong.size;
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-title">❌ Ôn câu sai</div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px">Hiện có <strong style="color:var(--danger)">${wrongCount}</strong> câu sai cần ôn</p>
+      <div class="modal-opts">
+        <div class="modal-opt" onclick="startQuizWrong('all');closeModal()"><div><div class="modal-opt-label">Tất cả câu sai</div><div class="modal-opt-sub">${wrongCount} câu</div></div><span>›</span></div>
+        ${CHAPTERS.map(ch=>{
+          const cnt = allQuestions.filter(q=>q.ch===ch.id && stats.wrong.has(q.id)).length;
+          return `<div class="modal-opt" onclick="startQuizWrong('${ch.id}');closeModal()"><div><div class="modal-opt-label">${ch.icon} ${ch.name}</div><div class="modal-opt-sub">${cnt} câu sai</div></div><span>›</span></div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+
+let examCount = 30, examChap = 'all';
+function selectCount(el, n) {
+  document.querySelectorAll('.count-opt').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  examCount = n;
+}
+function selectExamChap(el) {
+  document.querySelectorAll('#examChapOpts .modal-opt').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  examChap = el.dataset.ch;
+}
+function startExam() {
+  closeModal();
+  startQuiz(examChap, 'exam', examCount);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id + 'Screen').classList.add('active');
+}
+
+function showTab(tab) {
+  showScreen(tab === 'home' ? 'home' : tab);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+  document.getElementById('bottomNav').style.display = 'flex';
+  if (tab === 'review') buildReview();
+  if (tab === 'home') buildHome();
+}
+
+function goHome() {
+  showScreen('home');
+  document.getElementById('bottomNav').style.display = 'flex';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('navHome').classList.add('active');
+  buildHome();
+}
+
+function hideNav() { document.getElementById('bottomNav').style.display = 'none'; }
+
+// ============================================================
+// UTILS
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+buildQuestions();
+loadStats();
+buildHome();
+buildFlashSelect();
+loadFlash();
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  const qScreen = document.getElementById('quizScreen');
+  if (qScreen.classList.contains('active')) {
+    const map = {'a':0,'b':1,'c':2,'d':3,'1':0,'2':1,'3':2,'4':3};
+    const idx = map[e.key.toLowerCase()];
+    if (idx !== undefined) {
+      const opts = document.querySelectorAll('.option');
+      if (opts[idx]) opts[idx].click();
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      const btn = document.getElementById('nextBtn');
+      if (!btn.disabled) btn.click();
+    }
+  }
+  if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+    const flash = document.getElementById('flashScreen');
+    if (flash.classList.contains('active')) {
+      if (e.key === 'ArrowLeft') prevFlash();
+      else nextFlash();
+    }
+  }
+});
+
+// Swipe for flash
+let touchStartX = 0;
+document.getElementById('flashScreen').addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.getElementById('flashScreen').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 60) { dx < 0 ? nextFlash() : prevFlash(); }
+});
+</script>
+</body>
+</html>
